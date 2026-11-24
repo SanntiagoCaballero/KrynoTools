@@ -172,6 +172,36 @@ export const TOOLS_REGISTRY: Readonly<Record<string, ToolDefinition>> = {
         maxFileSizeMB: 0,
         allowedMimeTypes: [],
     },
+    'ocr-extractor': {
+        id: 'tool-16',
+        slug: 'ocr-extractor',
+        name: 'Extractor de Texto OCR',
+        description: 'Reconoce y extrae texto de imágenes y fotos mediante WebAssembly 100% en tu navegador.',
+        category: 'image',
+        engine: 'client-worker',
+        maxFileSizeMB: 20,
+        allowedMimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/bmp'],
+    },
+    'diff-checker': {
+        id: 'tool-17',
+        slug: 'diff-checker',
+        name: 'Comparador de Textos (Diff)',
+        description: 'Compara dos versiones de texto o código línea por línea y resalta diferencias visualmente.',
+        category: 'dev',
+        engine: 'client-memory',
+        maxFileSizeMB: 10,
+        allowedMimeTypes: ['text/plain'],
+    },
+    'favicon-generator': {
+        id: 'tool-18',
+        slug: 'favicon-generator',
+        name: 'Generador de Favicons y PWA',
+        description: 'Convierte cualquier logo en paquete de iconos .ico, PNGs para iOS/Android y manifest web.',
+        category: 'image',
+        engine: 'client-memory',
+        maxFileSizeMB: 15,
+        allowedMimeTypes: ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'],
+    },
 } as const;
 
 export function getToolBySlug(slug: string): ToolDefinition | undefined {
