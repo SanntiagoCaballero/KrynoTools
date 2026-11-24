@@ -10,7 +10,6 @@ export default function QrGeneratorPage() {
     const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
-    // Ref para aplicar un 'debounce' manual y evitar sobrecargar el renderizado
     const timerRef = useRef<NodeJS.Timeout>();
 
     useEffect(() => {
@@ -20,12 +19,10 @@ export default function QrGeneratorPage() {
             return;
         }
 
-        // Debounce de 300ms para optimizar rendimiento mientras el usuario escribe
         clearTimeout(timerRef.current);
         timerRef.current = setTimeout(async () => {
             try {
                 setError(null);
-                // Generamos un canvas en memoria con calidad alta (scale: 8)
                 const url = await QRCode.toDataURL(text, {
                     width: 400,
                     margin: 2,
@@ -37,7 +34,7 @@ export default function QrGeneratorPage() {
                 });
                 setQrDataUrl(url);
             } catch (err) {
-                console.error('[DevOps] Error generando QR:', err);
+                console.error('Error generando QR:', err);
                 setError('Error al generar el QR. Intenta con un texto más corto.');
                 setQrDataUrl(null);
             }

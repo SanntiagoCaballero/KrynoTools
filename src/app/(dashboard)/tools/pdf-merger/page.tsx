@@ -10,7 +10,6 @@ export default function PdfMergerPage() {
     const [result, setResult] = useState<{ url: string; sizeMB: string } | null>(null);
     const [error, setError] = useState<string | null>(null);
 
-    // Limpieza de memoria (Previene fugas de RAM al generar múltiples URLs)
     useEffect(() => {
         return () => {
             if (result?.url) URL.revokeObjectURL(result.url);

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { validateFileSecurity } from '@/core/validations/file-security';
 
 interface DropzoneProps {
     readonly onFileAccept: (file: File) => void;
@@ -23,16 +24,11 @@ export function Dropzone({
     const [error, setError] = useState<string | null>(null);
 
     const validateAndProcess = useCallback(
-        (file: File) => {
+        async (file: File) => {
             setError(null);
-            const maxBytes = maxFileSizeMB * 1024 * 1024;
-
-            if (file.size > maxBytes) {
-                setError(`El archivo supera el límite de ${maxFileSizeMB}MB.`);
-                return;
-            }
-            if (acceptMimeTypes.length > 0 && !acceptMimeTypes.includes(file.type)) {
-                setError('Formato de archivo no soportado para esta herramienta.');
+            const check = await validateFileSecurity(file, maxFileSizeMB, acceptMimeTypes);
+            if (!check.valid) {
+                setError(check.error ?? 'El archivo no cumple con los requisitos de seguridad.');
                 return;
             }
             onFileAccept(file);

@@ -1,63 +1,96 @@
 import Link from 'next/link';
+import { getAllTools, ToolCategory } from '@/core/registry/tools-registry';
+
+const categoryMeta: Record<ToolCategory, { title: string; icon: string; color: string }> = {
+    pdf: { title: 'Documentos PDF', icon: '📄', color: 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400' },
+    image: { title: 'Imágenes y Gráficos', icon: '🖼️', color: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' },
+    dev: { title: 'Utilidades de Desarrollo', icon: '💻', color: 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400' },
+    utility: { title: 'Herramientas y Seguridad', icon: '⚡', color: 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400' },
+};
 
 export default function HomePage() {
+    const tools = getAllTools();
+
+    const grouped = tools.reduce((acc, tool) => {
+        if (!acc[tool.category]) acc[tool.category] = [];
+        acc[tool.category].push(tool);
+        return acc;
+    }, {} as Record<ToolCategory, typeof tools>);
+
     return (
-        <main className="flex min-h-screen flex-col items-center justify-center p-6 lg:p-24 bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
-            <header className="max-w-4xl text-center">
-                <div className="mb-6 inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-sm font-medium text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-900/30 dark:text-indigo-300">
-                    🚀 Procesamiento 100% Local y Privado
+        <main className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100 py-16 px-4 sm:px-6 lg:px-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+            {/* Cabecera Principal */}
+            <header className="mx-auto max-w-4xl text-center">
+                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-xs sm:text-sm font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300">
+                    <span>🛡️ Procesamiento 100% en Cliente</span>
+                    <span className="text-indigo-300 dark:text-indigo-700">•</span>
+                    <span>Cero Servidores</span>
+                    <span className="text-indigo-300 dark:text-indigo-700">•</span>
+                    <span>Máxima Privacidad</span>
                 </div>
-                <h1 className="text-5xl font-extrabold tracking-tight text-slate-900 sm:text-7xl dark:text-white text-balance">
-                    Tus herramientas web, <span className="text-indigo-600 dark:text-indigo-400">sin límites.</span>
+                <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl dark:text-white text-balance">
+                    KrynoTools: Tu navaja suiza web, <span className="text-indigo-600 dark:text-indigo-400">sin límites.</span>
                 </h1>
-                <p className="mt-6 text-lg leading-8 text-slate-600 dark:text-slate-400 text-balance">
-                    Comprime imágenes, une documentos PDF y formatea código JSON al instante. Tus archivos nunca abandonan tu dispositivo. Cero servidores, cero costos, máxima privacidad.
+                <p className="mt-6 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-400 text-balance">
+                    Herramientas de alto rendimiento para desarrolladores, diseñadores y profesionales. Tus datos nunca viajan por la red: se procesan en la memoria de tu propio navegador.
                 </p>
             </header>
 
-            <section aria-label="Navegación principal de herramientas" className="mt-12 grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 w-full">
-                <article className="group relative flex flex-col items-start justify-between rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
-                    <div className="flex items-center gap-4">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-100 text-2xl dark:bg-emerald-900/30">🖼️</span>
-                        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Imágenes</h2>
-                    </div>
-                    <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
-                        Convierte a WebP, comprime peso y elimina metadatos EXIF.
-                    </p>
-                    <Link href="/tools/image-compressor" className="mt-6 inline-flex font-medium text-indigo-600 dark:text-indigo-400 group-hover:underline">
-                        Abrir herramienta <span aria-hidden="true" className="ml-1">&rarr;</span>
-                    </Link>
-                </article>
+            {/* Parrilla de Categorías y Herramientas */}
+            <div className="mx-auto mt-16 max-w-6xl space-y-12">
+                {(Object.entries(grouped) as [ToolCategory, typeof tools][]).map(([category, categoryTools]) => {
+                    const meta = categoryMeta[category];
+                    return (
+                        <section key={category} aria-labelledby={`sec-${category}`}>
+                            <div className="mb-6 flex items-center gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
+                                <span className="text-2xl" aria-hidden="true">{meta.icon}</span>
+                                <h2 id={`sec-${category}`} className="text-xl font-bold text-slate-900 dark:text-white">
+                                    {meta.title}
+                                </h2>
+                                <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                                    {categoryTools.length} {categoryTools.length === 1 ? 'herramienta' : 'herramientas'}
+                                </span>
+                            </div>
 
-                <article className="group relative flex flex-col items-start justify-between rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
-                    <div className="flex items-center gap-4">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-red-100 text-2xl dark:bg-red-900/30">📄</span>
-                        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">PDF Forge</h2>
-                    </div>
-                    <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
-                        Une, divide y organiza tus documentos PDF en la memoria de tu navegador.
-                    </p>
-                    <Link href="/tools/pdf-merger" className="mt-6 inline-flex font-medium text-indigo-600 dark:text-indigo-400 group-hover:underline">
-                        Abrir herramienta <span aria-hidden="true" className="ml-1">&rarr;</span>
-                    </Link>
-                </article>
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                {categoryTools.map((tool) => (
+                                    <Link
+                                        key={tool.id}
+                                        href={`/tools/${tool.slug}`}
+                                        className="group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800"
+                                    >
+                                        <div>
+                                            <div className="flex items-center justify-between">
+                                                <span className={`rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${meta.color}`}>
+                                                    {tool.engine.replace('-', ' ')}
+                                                </span>
+                                                <span className="text-xs text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                                                    Abrir &rarr;
+                                                </span>
+                                            </div>
+                                            <h3 className="mt-3 text-base font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400 transition-colors">
+                                                {tool.name}
+                                            </h3>
+                                            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                                                {tool.description}
+                                            </p>
+                                        </div>
 
-                <article className="group relative flex flex-col items-start justify-between rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
-                    <div className="flex items-center gap-4">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100 text-2xl dark:bg-blue-900/30">💻</span>
-                        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Desarrollo</h2>
-                    </div>
-                    <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
-                        Valida, formatea y minifica estructuras JSON complejas al instante.
-                    </p>
-                    <Link href="/tools/json-formatter" className="mt-6 inline-flex font-medium text-indigo-600 dark:text-indigo-400 group-hover:underline">
-                        Abrir herramienta <span aria-hidden="true" className="ml-1">&rarr;</span>
-                    </Link>
-                </article>
-            </section>
+                                        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+                                            <span>{tool.maxFileSizeMB > 0 ? `Máx: ${tool.maxFileSizeMB} MB` : 'En tiempo real'}</span>
+                                            <span className="font-mono text-indigo-600 dark:text-indigo-400">100% offline</span>
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                        </section>
+                    );
+                })}
+            </div>
 
-            <footer className="mt-20 text-center text-sm text-slate-500 dark:text-slate-500">
-                <p>&copy; {new Date().getFullYear()} KrynoTools. Ejecución Local Garantizada.</p>
+            {/* Pie de Página */}
+            <footer className="mt-24 border-t border-slate-200 pt-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-500">
+                <p>&copy; {new Date().getFullYear()} KrynoTools • Código Abierto, Procesamiento Local y Privacidad Garantizada.</p>
             </footer>
         </main>
     );

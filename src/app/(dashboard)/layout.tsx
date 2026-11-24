@@ -11,7 +11,6 @@ export default function DashboardLayout({
                 <Sidebar />
             </div>
 
-            {/* Uso de main semántico con tabIndex para asegurar que el foco principal caiga aquí */}
             <main className="flex-1 overflow-y-auto focus:outline-none" tabIndex={-1}>
                 <header className="sticky top-0 z-10 flex h-16 flex-shrink-0 items-center border-b border-slate-200 bg-white/80 px-4 backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-slate-950/80">
                     <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">

@@ -12,7 +12,6 @@ export default function ExifCleanerPage() {
         savedKB: string;
     } | null>(null);
 
-    // Prevención de fugas de memoria aislando URLs temporales
     useEffect(() => {
         return () => {
             if (result?.url) URL.revokeObjectURL(result.url);
@@ -34,7 +33,6 @@ export default function ExifCleanerPage() {
                 img.onerror = () => reject(new Error('El archivo de imagen está corrupto o no es válido.'));
             });
 
-            // El uso de Canvas elimina inherentemente metadatos GPS/EXIF al re-renderizar píxeles puros
             const canvas = document.createElement('canvas');
             canvas.width = img.width;
             canvas.height = img.height;
@@ -45,13 +43,12 @@ export default function ExifCleanerPage() {
             ctx.drawImage(img, 0, 0);
 
             const blob = await new Promise<Blob | null>((resolve) => {
-                // Mantenemos el formato original (jpeg o png) con calidad al 100%
                 canvas.toBlob(resolve, file.type, 1.0);
             });
 
             if (!blob) throw new Error('Falló la reconstrucción de la imagen sin metadatos.');
 
-            URL.revokeObjectURL(imgUrl); // Limpiamos la URL temporal de entrada
+            URL.revokeObjectURL(imgUrl);
 
             const savedBytes = file.size - blob.size;
             const savedKB = savedBytes > 0 ? (savedBytes / 1024).toFixed(2) : '0.00';
