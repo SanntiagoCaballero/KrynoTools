@@ -16,14 +16,49 @@ export default function PdfMergerPage() {
         };
     }, [result]);
 
-    const handleAddFile = useCallback((file: File) => {
+    const handleAddFile = useCallback(async (file: File) => {
         setError(null);
+        try {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+            if (pdfDoc.isEncrypted) {
+                setError(`El archivo "${file.name}" está protegido con contraseña y no puede ser combinado.`);
+                return;
+            }
+        } catch (err) {
+            console.warn('Advertencia inspeccionando PDF:', err);
+        }
+
         setPdfFiles((prev) => [...prev, file]);
-        setResult(null); // Reinicia el resultado si se agregan más archivos
+        setResult(null);
     }, []);
 
     const handleRemoveFile = useCallback((indexToRemove: number) => {
         setPdfFiles((prev) => prev.filter((_, i) => i !== indexToRemove));
+        setResult(null);
+    }, []);
+
+    const handleMoveUp = useCallback((index: number) => {
+        if (index <= 0) return;
+        setPdfFiles((prev) => {
+            const next = [...prev];
+            const temp = next[index];
+            next[index] = next[index - 1];
+            next[index - 1] = temp;
+            return next;
+        });
+        setResult(null);
+    }, []);
+
+    const handleMoveDown = useCallback((index: number) => {
+        setPdfFiles((prev) => {
+            if (index >= prev.length - 1) return prev;
+            const next = [...prev];
+            const temp = next[index];
+            next[index] = next[index + 1];
+            next[index + 1] = temp;
+            return next;
+        });
         setResult(null);
     }, []);
 
@@ -42,6 +77,9 @@ export default function PdfMergerPage() {
             for (const file of pdfFiles) {
                 const arrayBuffer = await file.arrayBuffer();
                 const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+                if (pdfDoc.isEncrypted) {
+                    throw new Error(`El archivo "${file.name}" está protegido con contraseña.`);
+                }
                 const copiedPages = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
                 copiedPages.forEach((page) => mergedPdf.addPage(page));
             }
@@ -55,7 +93,7 @@ export default function PdfMergerPage() {
             });
         } catch (err) {
             console.error('Error procesando PDF:', err);
-            setError('Hubo un error al unir los archivos. Verifica que no estén corruptos o protegidos con contraseña.');
+            setError(err instanceof Error ? err.message : 'Hubo un error al unir los archivos.');
         } finally {
             setIsProcessing(false);
         }
@@ -68,7 +106,7 @@ export default function PdfMergerPage() {
                     Unir Archivos PDF
                 </h1>
                 <p className="mt-2 text-slate-600 dark:text-slate-400">
-                    Combina múltiples documentos PDF en uno solo. Procesamiento 100% privado en tu navegador.
+                    Combina múltiples documentos PDF en el orden exacto que necesites. Procesamiento 100% privado en tu navegador.
                 </p>
             </header>
 
@@ -78,8 +116,8 @@ export default function PdfMergerPage() {
                     acceptMimeTypes={['application/pdf']}
                     maxFileSizeMB={50}
                     isLoading={isProcessing}
-                    title="Añadir PDF"
-                    description="Añade archivos para combinarlos (Máximo 50MB por archivo)"
+                    title="Añadir PDF a la cola"
+                    description="Arrastra documentos para combinarlos (Máximo 50MB por archivo)"
                 />
             </section>
 
@@ -91,34 +129,62 @@ export default function PdfMergerPage() {
 
             {pdfFiles.length > 0 && (
                 <section aria-labelledby="file-list-heading" className="mb-8">
-                    <h2 id="file-list-heading" className="mb-4 text-lg font-semibold text-slate-800 dark:text-slate-200">
-                        Archivos a procesar ({pdfFiles.length})
-                    </h2>
+                    <div className="mb-4 flex items-center justify-between">
+                        <h2 id="file-list-heading" className="text-lg font-semibold text-slate-800 dark:text-slate-200">
+                            Secuencia de documentos ({pdfFiles.length})
+                        </h2>
+                        <span className="text-xs text-slate-500">Usa las flechas para reordenar la secuencia</span>
+                    </div>
+
                     <ul className="space-y-3">
                         {pdfFiles.map((file, index) => (
                             <li
                                 key={`${file.name}-${index}`}
-                                className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-4 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:bg-slate-800"
+                                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900"
                             >
-                                <div className="flex flex-col overflow-hidden">
-                                    <span className="truncate text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        {file.name}
+                                <div className="flex items-center gap-3 overflow-hidden">
+                                    <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
+                                        {index + 1}
                                     </span>
-                                    <span className="text-xs text-slate-500">
-                                        {(file.size / 1024 / 1024).toFixed(2)} MB
-                                    </span>
+                                    <div className="flex flex-col overflow-hidden">
+                                        <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                            {file.name}
+                                        </span>
+                                        <span className="text-xs text-slate-500">
+                                            {(file.size / 1024 / 1024).toFixed(2)} MB
+                                        </span>
+                                    </div>
                                 </div>
-                                <button
-                                    type="button"
-                                    onClick={() => handleRemoveFile(index)}
-                                    disabled={isProcessing}
-                                    aria-label={`Eliminar ${file.name}`}
-                                    className="ml-4 p-2 text-slate-400 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50 transition-colors"
-                                >
-                                    <svg aria-hidden="true" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
+
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleMoveUp(index)}
+                                        disabled={index === 0 || isProcessing}
+                                        aria-label="Subir posición"
+                                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800"
+                                    >
+                                        ↑
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleMoveDown(index)}
+                                        disabled={index === pdfFiles.length - 1 || isProcessing}
+                                        aria-label="Bajar posición"
+                                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800"
+                                    >
+                                        ↓
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRemoveFile(index)}
+                                        disabled={isProcessing}
+                                        aria-label={`Eliminar ${file.name}`}
+                                        className="ml-2 rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 dark:hover:bg-red-950/30"
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
                             </li>
                         ))}
                     </ul>
@@ -138,19 +204,21 @@ export default function PdfMergerPage() {
 
             {result && (
                 <section aria-labelledby="result-heading" className="rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
-                    <h2 id="result-heading" className="text-xl font-bold text-emerald-800 dark:text-emerald-400">
-                        ¡PDFs unidos con éxito!
+                    <h2 id="result-heading" className="text-xl font-bold text-emerald-900 dark:text-emerald-300">
+                        ¡Documentos unidos con éxito!
                     </h2>
-                    <p className="mt-2 text-sm text-emerald-600 dark:text-emerald-300">
-                        El archivo final pesa {result.sizeMB} MB
+                    <p className="mt-2 text-sm text-emerald-700 dark:text-emerald-400">
+                        El nuevo archivo PDF combinado pesa {result.sizeMB} MB.
                     </p>
-                    <a
-                        href={result.url}
-                        download="KrynoTools_Unido.pdf"
-                        className="mx-auto mt-6 inline-flex items-center rounded-lg bg-emerald-600 px-8 py-3 font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
-                    >
-                        Descargar Documento
-                    </a>
+                    <div className="mt-6">
+                        <a
+                            href={result.url}
+                            download="KrynoTools-Unido.pdf"
+                            className="inline-flex items-center rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                        >
+                            Descargar PDF Combinado
+                        </a>
+                    </div>
                 </section>
             )}
         </article>

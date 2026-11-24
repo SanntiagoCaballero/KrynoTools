@@ -28,7 +28,7 @@ export default function Base64ConverterPage() {
             } else if (mode === 'url') {
                 setOutput(encodeURIComponent(input));
             }
-        } catch (e) {
+        } catch {
             setError('Error al codificar el texto ingresado.');
         }
     }, [input, mode]);
@@ -41,7 +41,14 @@ export default function Base64ConverterPage() {
         }
         try {
             if (mode === 'base64') {
-                const binary = atob(input.trim());
+                let clean = input.trim().replace(/-/g, '+').replace(/_/g, '/');
+                if (clean.length === 1) {
+                    throw new Error('Longitud insuficiente');
+                }
+                while (clean.length % 4 !== 0) {
+                    clean += '=';
+                }
+                const binary = atob(clean);
                 const bytes = new Uint8Array(binary.length);
                 for (let i = 0; i < binary.length; i++) {
                     bytes[i] = binary.charCodeAt(i);
@@ -50,7 +57,7 @@ export default function Base64ConverterPage() {
             } else if (mode === 'url') {
                 setOutput(decodeURIComponent(input.trim()));
             }
-        } catch (e) {
+        } catch {
             setError('Cadena no válida para decodificar. Verifica el formato de entrada.');
         }
     }, [input, mode]);

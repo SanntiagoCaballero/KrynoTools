@@ -27,7 +27,20 @@ export default function JsonFormatterPage() {
             setOutputData(processed);
         } catch (err) {
             setOutputData('');
-            setError(err instanceof Error ? `Error de sintaxis: ${err.message}` : 'JSON Inválido');
+            if (err instanceof Error) {
+                const match = err.message.match(/at position (\d+)/);
+                if (match) {
+                    const pos = parseInt(match[1], 10);
+                    const lines = trimmedInput.substring(0, pos).split('\n');
+                    const line = lines.length;
+                    const col = lines[lines.length - 1].length + 1;
+                    setError(`Error en Línea ${line}, Columna ${col}: ${err.message}`);
+                } else {
+                    setError(`Error de sintaxis: ${err.message}`);
+                }
+            } else {
+                setError('JSON Inválido');
+            }
         }
     }, [inputData]);
 

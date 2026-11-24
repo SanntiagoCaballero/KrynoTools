@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { PDFDocument } from 'pdf-lib';
 import { Dropzone } from '@/components/ui/dropzone';
 
@@ -26,12 +26,15 @@ export default function PdfSplitterPage() {
         try {
             const buffer = await acceptedFile.arrayBuffer();
             const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+            if (pdfDoc.isEncrypted) {
+                throw new Error('El PDF está protegido con contraseña. Desbloquéalo antes de dividirlo.');
+            }
             const total = pdfDoc.getPageCount();
             setPageCount(total);
             setFile(acceptedFile);
             setPageRange(total > 1 ? `1-${Math.min(2, total)}` : '1');
         } catch (err) {
-            setError('No se pudo leer el archivo PDF. Verifica que no esté encriptado con contraseña.');
+            setError(err instanceof Error ? err.message : 'No se pudo leer el archivo PDF.');
             setFile(null);
             setPageCount(0);
         } finally {
@@ -39,44 +42,71 @@ export default function PdfSplitterPage() {
         }
     }, []);
 
-    // Parsea cadenas como "1-3, 5, 7" a índices 0-indexed [0, 1, 2, 4, 6]
-    const parsePageIndices = (input: string, maxPages: number): number[] => {
+    const parsedSelection = useMemo(() => {
+        if (!pageCount || !pageRange.trim()) {
+            return { valid: false, pages: [], outOfBounds: [] };
+        }
+
         const indices = new Set<number>();
-        const parts = input.split(',').map((p) => p.trim());
+        const outOfBounds: number[] = [];
+        const parts = pageRange.split(',').map((p) => p.trim());
 
         for (const part of parts) {
             if (part.includes('-')) {
                 const [startStr, endStr] = part.split('-').map((s) => parseInt(s.trim(), 10));
                 if (!isNaN(startStr) && !isNaN(endStr)) {
-                    const start = Math.max(1, Math.min(startStr, endStr));
-                    const end = Math.min(maxPages, Math.max(startStr, endStr));
+                    const start = Math.min(startStr, endStr);
+                    const end = Math.max(startStr, endStr);
                     for (let i = start; i <= end; i++) {
-                        indices.add(i - 1);
+                        if (i >= 1 && i <= pageCount) {
+                            indices.add(i);
+                        } else {
+                            outOfBounds.push(i);
+                        }
                     }
                 }
             } else {
                 const pageNum = parseInt(part, 10);
-                if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= maxPages) {
-                    indices.add(pageNum - 1);
+                if (!isNaN(pageNum)) {
+                    if (pageNum >= 1 && pageNum <= pageCount) {
+                        indices.add(pageNum);
+                    } else {
+                        outOfBounds.push(pageNum);
+                    }
                 }
             }
         }
-        return Array.from(indices).sort((a, b) => a - b);
+
+        const sorted = Array.from(indices).sort((a, b) => a - b);
+        return {
+            valid: sorted.length > 0 && outOfBounds.length === 0,
+            pages: sorted,
+            outOfBounds,
+        };
+    }, [pageRange, pageCount]);
+
+    const setShortcut = (type: 'all' | 'even' | 'odd' | 'first-last') => {
+        if (!pageCount) return;
+        if (type === 'all') {
+            setPageRange(`1-${pageCount}`);
+        } else if (type === 'even') {
+            const evens = Array.from({ length: pageCount }, (_, i) => i + 1).filter((p) => p % 2 === 0);
+            setPageRange(evens.join(', ') || '2');
+        } else if (type === 'odd') {
+            const odds = Array.from({ length: pageCount }, (_, i) => i + 1).filter((p) => p % 2 !== 0);
+            setPageRange(odds.join(', ') || '1');
+        } else if (type === 'first-last') {
+            setPageRange(pageCount > 1 ? `1, ${pageCount}` : '1');
+        }
     };
 
     const processSplit = useCallback(async () => {
-        if (!file || pageCount === 0) return;
+        if (!file || pageCount === 0 || !parsedSelection.valid) return;
         setError(null);
         setIsProcessing(true);
 
         try {
-            const indicesToExtract = parsePageIndices(pageRange, pageCount);
-            if (indicesToExtract.length === 0) {
-                setError(`Rango no válido. Ingresa números entre 1 y ${pageCount}.`);
-                setIsProcessing(false);
-                return;
-            }
-
+            const indicesToExtract = parsedSelection.pages.map((p) => p - 1);
             const sourceBuffer = await file.arrayBuffer();
             const sourcePdf = await PDFDocument.load(sourceBuffer, { ignoreEncryption: true });
             const newPdf = await PDFDocument.create();
@@ -95,7 +125,7 @@ export default function PdfSplitterPage() {
         } finally {
             setIsProcessing(false);
         }
-    }, [file, pageCount, pageRange]);
+    }, [file, pageCount, parsedSelection]);
 
     return (
         <article className="mx-auto max-w-4xl p-6">
@@ -121,7 +151,6 @@ export default function PdfSplitterPage() {
                 </section>
             ) : (
                 <div className="space-y-6">
-                    {/* Tarjeta de información del documento */}
                     <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div>
                             <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
@@ -141,34 +170,79 @@ export default function PdfSplitterPage() {
                         </button>
                     </div>
 
-                    {/* Selector de Páginas */}
                     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <label htmlFor="range-input" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                            Páginas o rangos a extraer (ej: <span className="font-mono text-indigo-600">1-3, 5</span>):
-                        </label>
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <label htmlFor="range-input" className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                Páginas a extraer:
+                            </label>
+                            <div className="flex flex-wrap gap-1.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setShortcut('all')}
+                                    className="rounded bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                                >
+                                    Todas (1-{pageCount})
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShortcut('odd')}
+                                    className="rounded bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                                >
+                                    Impares
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShortcut('even')}
+                                    className="rounded bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                                >
+                                    Pares
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShortcut('first-last')}
+                                    className="rounded bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                                >
+                                    Extremos
+                                </button>
+                            </div>
+                        </div>
+
                         <input
                             id="range-input"
                             type="text"
                             value={pageRange}
                             onChange={(e) => setPageRange(e.target.value)}
-                            placeholder="Ejemplo: 1-5 o 1, 3, 5"
-                            className="mt-3 w-full rounded-xl border border-slate-300 bg-slate-50 p-4 font-mono text-sm text-slate-900 shadow-inner focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                            placeholder="Ejemplo: 1-3, 5"
+                            className="w-full rounded-xl border border-slate-300 bg-slate-50 p-4 font-mono text-sm text-slate-900 shadow-inner focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                         />
-                        <p className="mt-2 text-xs text-slate-500">
-                            Puedes especificar páginas individuales separadas por coma o rangos con guiones. Rango disponible: 1 a {pageCount}.
-                        </p>
+
+                        {/* Feedback visual interactivo */}
+                        <div className="mt-3 text-xs">
+                            {parsedSelection.valid ? (
+                                <p className="font-medium text-emerald-600 dark:text-emerald-400">
+                                    ✓ Se extraerán {parsedSelection.pages.length} páginas: [{parsedSelection.pages.join(', ')}]
+                                </p>
+                            ) : parsedSelection.outOfBounds.length > 0 ? (
+                                <p className="font-semibold text-red-600 dark:text-red-400">
+                                    ⚠️ Las páginas [{parsedSelection.outOfBounds.join(', ')}] no existen en este documento (máximo {pageCount}).
+                                </p>
+                            ) : (
+                                <p className="text-slate-500">
+                                    Ingresa un formato válido como 1-3, 5 (entre 1 y {pageCount})
+                                </p>
+                            )}
+                        </div>
 
                         <button
                             type="button"
                             onClick={processSplit}
-                            disabled={isProcessing || !pageRange.trim()}
-                            className="mt-5 w-full rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors disabled:opacity-40"
+                            disabled={isProcessing || !parsedSelection.valid}
+                            className="mt-6 w-full rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            {isProcessing ? 'Extrayendo páginas...' : 'Generar Nuevo PDF'}
+                            {isProcessing ? 'Extrayendo páginas...' : `Extraer ${parsedSelection.pages.length || 0} Página(s)`}
                         </button>
                     </div>
 
-                    {/* Descarga */}
                     {downloadUrl && (
                         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
                             <h3 className="text-lg font-semibold text-emerald-800 dark:text-emerald-400">
@@ -197,4 +271,3 @@ export default function PdfSplitterPage() {
         </article>
     );
 }
-

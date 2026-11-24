@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 
 export default function UuidGeneratorPage() {
     const [tab, setTab] = useState<'uuid' | 'password'>('uuid');
@@ -33,6 +33,23 @@ export default function UuidGeneratorPage() {
         setUuids(results);
     }, [uuidCount, uppercase, removeHyphens]);
 
+    const handleToggleCharset = (type: 'upper' | 'lower' | 'numbers' | 'symbols') => {
+        const activeCount = Number(useUpper) + Number(useLower) + Number(useNumbers) + Number(useSymbols);
+        if (type === 'upper') {
+            if (useUpper && activeCount <= 1) return;
+            setUseUpper(!useUpper);
+        } else if (type === 'lower') {
+            if (useLower && activeCount <= 1) return;
+            setUseLower(!useLower);
+        } else if (type === 'numbers') {
+            if (useNumbers && activeCount <= 1) return;
+            setUseNumbers(!useNumbers);
+        } else if (type === 'symbols') {
+            if (useSymbols && activeCount <= 1) return;
+            setUseSymbols(!useSymbols);
+        }
+    };
+
     const generatePassword = useCallback(() => {
         let chars = '';
         if (useLower) chars += 'abcdefghijklmnopqrstuvwxyz';
@@ -44,10 +61,7 @@ export default function UuidGeneratorPage() {
             chars = chars.replace(/[il1Lo0O]/g, '');
         }
 
-        if (!chars) {
-            setGeneratedPassword('');
-            return;
-        }
+        if (!chars) return;
 
         const array = new Uint32Array(pwdLength);
         crypto.getRandomValues(array);
@@ -57,6 +71,14 @@ export default function UuidGeneratorPage() {
         }
         setGeneratedPassword(pwd);
     }, [pwdLength, useUpper, useLower, useNumbers, useSymbols, excludeAmbiguous]);
+
+    const passwordStrength = useMemo(() => {
+        const variety = Number(useUpper) + Number(useLower) + Number(useNumbers) + Number(useSymbols);
+        if (pwdLength < 10 || variety <= 1) return { label: 'Débil', color: 'text-red-500 bg-red-100 dark:bg-red-950/40' };
+        if (pwdLength < 14 || variety <= 2) return { label: 'Media', color: 'text-amber-500 bg-amber-100 dark:bg-amber-950/40' };
+        if (pwdLength < 20 || variety <= 3) return { label: 'Fuerte', color: 'text-indigo-500 bg-indigo-100 dark:bg-indigo-950/40' };
+        return { label: 'Ultra Segura (Militar)', color: 'text-emerald-500 bg-emerald-100 dark:bg-emerald-950/40' };
+    }, [pwdLength, useUpper, useLower, useNumbers, useSymbols]);
 
     useEffect(() => {
         generateUuids();
@@ -94,7 +116,6 @@ export default function UuidGeneratorPage() {
                 </p>
             </header>
 
-            {/* Pestañas */}
             <div className="mb-8 flex justify-center">
                 <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
                     <button
@@ -122,7 +143,6 @@ export default function UuidGeneratorPage() {
 
             {tab === 'uuid' ? (
                 <div>
-                    {/* Controles UUID */}
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center gap-4">
                             <label htmlFor="uuid-count" className="text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -169,7 +189,6 @@ export default function UuidGeneratorPage() {
                         </button>
                     </div>
 
-                    {/* Lista de UUIDs */}
                     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
                             <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
@@ -203,18 +222,21 @@ export default function UuidGeneratorPage() {
                     </div>
                 </div>
             ) : (
-                /* Contraseñas y Tokens */
                 <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-8 rounded-xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-950">
+                        <div className="mb-3 flex justify-center">
+                            <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${passwordStrength.color}`}>
+                                Seguridad: {passwordStrength.label}
+                            </span>
+                        </div>
                         <span className="block font-mono text-2xl font-bold tracking-wide text-slate-900 break-all dark:text-white">
-                            {generatedPassword || 'Selecciona al menos un conjunto de caracteres'}
+                            {generatedPassword}
                         </span>
                         <div className="mt-5 flex justify-center gap-4">
                             <button
                                 type="button"
                                 onClick={copyPassword}
-                                disabled={!generatedPassword}
-                                className="rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors disabled:opacity-40"
+                                className="rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
                             >
                                 {copiedAll ? '¡Copiada!' : 'Copiar Clave'}
                             </button>
@@ -249,7 +271,7 @@ export default function UuidGeneratorPage() {
                                 <input
                                     type="checkbox"
                                     checked={useUpper}
-                                    onChange={(e) => setUseUpper(e.target.checked)}
+                                    onChange={() => handleToggleCharset('upper')}
                                     className="accent-indigo-600"
                                 />
                                 Incluir Mayúsculas (A-Z)
@@ -258,7 +280,7 @@ export default function UuidGeneratorPage() {
                                 <input
                                     type="checkbox"
                                     checked={useLower}
-                                    onChange={(e) => setUseLower(e.target.checked)}
+                                    onChange={() => handleToggleCharset('lower')}
                                     className="accent-indigo-600"
                                 />
                                 Incluir Minúsculas (a-z)
@@ -267,7 +289,7 @@ export default function UuidGeneratorPage() {
                                 <input
                                     type="checkbox"
                                     checked={useNumbers}
-                                    onChange={(e) => setUseNumbers(e.target.checked)}
+                                    onChange={() => handleToggleCharset('numbers')}
                                     className="accent-indigo-600"
                                 />
                                 Incluir Números (0-9)
@@ -276,7 +298,7 @@ export default function UuidGeneratorPage() {
                                 <input
                                     type="checkbox"
                                     checked={useSymbols}
-                                    onChange={(e) => setUseSymbols(e.target.checked)}
+                                    onChange={() => handleToggleCharset('symbols')}
                                     className="accent-indigo-600"
                                 />
                                 Incluir Símbolos (!@#$%)
@@ -297,4 +319,3 @@ export default function UuidGeneratorPage() {
         </article>
     );
 }
-
