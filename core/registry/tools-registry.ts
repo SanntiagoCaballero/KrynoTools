@@ -202,6 +202,16 @@ export const TOOLS_REGISTRY: Readonly<Record<string, ToolDefinition>> = {
         maxFileSizeMB: 15,
         allowedMimeTypes: ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'],
     },
+    'whatsapp-sticker-maker': {
+        id: 'tool-19',
+        slug: 'whatsapp-sticker-maker',
+        name: 'Creador de Stickers WhatsApp',
+        description: 'Diseña stickers oficiales WebP 512x512 con borde blanco, texto meme y pistas de audio opcionales.',
+        category: 'image',
+        engine: 'client-memory',
+        maxFileSizeMB: 25,
+        allowedMimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
+    },
 } as const;
 
 export function getToolBySlug(slug: string): ToolDefinition | undefined {
