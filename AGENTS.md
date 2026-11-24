@@ -9,3 +9,4 @@
 ## 3. Calidad y Naturalidad en Comentarios de Código
 - Los comentarios en el código fuente deben ser exclusivamente técnicos, concisos y naturales, redactados con el estilo de un desarrollador profesional de software.
 - Evitar comentarios redundantes, explicaciones didácticas o huellas de generación por IA. Únicamente documentar decisiones arquitectónicas o lógicas complejas no evidentes.
+
