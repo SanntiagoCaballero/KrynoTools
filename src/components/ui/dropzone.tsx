@@ -77,7 +77,7 @@ export function Dropzone({
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                className={`relative flex flex-col items-center justify-center p-12 transition-all border-2 border-dashed rounded-2xl cursor-pointer focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 ${isDragging
+                className={`relative flex flex-col items-center justify-center p-6 sm:p-10 md:p-12 transition-all border-2 border-dashed rounded-2xl cursor-pointer focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 ${isDragging
                         ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/30'
                         : 'border-slate-300 bg-slate-50 hover:bg-slate-100 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:bg-slate-800'
                     } ${isLoading ? 'opacity-60 cursor-not-allowed pointer-events-none' : ''}`}

@@ -283,7 +283,7 @@ export default function HashGeneratorPage() {
                                     : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
                                 }`}
                         >
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{name}</span>
                                 <div className="flex items-center gap-3">
                                     {match === true && (

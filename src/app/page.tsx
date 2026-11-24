@@ -20,18 +20,20 @@ export default function HomePage() {
 
     return (
             <main className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100 py-6 sm:py-8 px-4 sm:px-6 lg:px-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-                <nav className="mx-auto mb-10 flex max-w-6xl items-center justify-between">
-                    <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+                <nav className="mx-auto mb-10 flex max-w-6xl items-center justify-between gap-4">
+                    <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white flex-shrink-0">
                         <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white shadow-sm">
                             K
                         </span>
                         <span className="text-xl tracking-tight">KrynoTools</span>
                     </div>
-                    <ThemeToggle showLabels />
+                    <div className="flex-shrink-0">
+                        <ThemeToggle showLabels responsiveLabels />
+                    </div>
                 </nav>
 
                 <header className="mx-auto max-w-4xl text-center">
-                    <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-xs sm:text-sm font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300">
+                    <div className="mb-6 inline-flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-xs sm:text-sm font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300">
                         <span>🛡️ Procesamiento 100% en Cliente</span>
                         <span className="text-indigo-300 dark:text-indigo-700">•</span>
                         <span>Cero Servidores</span>

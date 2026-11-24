@@ -117,11 +117,11 @@ export default function UuidGeneratorPage() {
             </header>
 
             <div className="mb-8 flex justify-center">
-                <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+                <div className="flex flex-wrap justify-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
                     <button
                         type="button"
                         onClick={() => setTab('uuid')}
-                        className={`rounded-lg px-6 py-2.5 text-sm font-semibold transition-all ${tab === 'uuid'
+                        className={`rounded-lg px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all ${tab === 'uuid'
                             ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                             }`}
@@ -131,7 +131,7 @@ export default function UuidGeneratorPage() {
                     <button
                         type="button"
                         onClick={() => setTab('password')}
-                        className={`rounded-lg px-6 py-2.5 text-sm font-semibold transition-all ${tab === 'password'
+                        className={`rounded-lg px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all ${tab === 'password'
                             ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                             }`}
@@ -206,13 +206,13 @@ export default function UuidGeneratorPage() {
                             {uuids.map((id, index) => (
                                 <li
                                     key={index}
-                                    className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-2.5 font-mono text-sm text-slate-800 transition-colors hover:bg-slate-100 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800/60"
+                                    className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 sm:px-4 py-2 sm:py-2.5 font-mono text-xs sm:text-sm text-slate-800 transition-colors hover:bg-slate-100 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800/60"
                                 >
-                                    <span>{id}</span>
+                                    <span className="min-w-0 truncate sm:break-normal">{id}</span>
                                     <button
                                         type="button"
                                         onClick={() => copyUuid(id, index)}
-                                        className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                        className="flex-shrink-0 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                                     >
                                         {copiedIndex === index ? '✓ Copiado' : 'Copiar'}
                                     </button>

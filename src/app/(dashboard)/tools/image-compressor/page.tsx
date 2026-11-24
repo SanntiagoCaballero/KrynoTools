@@ -172,7 +172,7 @@ export default function ImageCompressorPage() {
                         </p>
                     )}
 
-                    <dl className="mt-4 flex justify-center gap-8 text-sm text-slate-600 dark:text-slate-300">
+                    <dl className="mt-4 flex flex-wrap justify-center gap-4 sm:gap-8 text-sm text-slate-600 dark:text-slate-300">
                         <div className="flex flex-col">
                             <dt className="text-xs uppercase tracking-wide opacity-70">Original</dt>
                             <dd className="font-mono font-medium">{compressionStats.originalSize}</dd>

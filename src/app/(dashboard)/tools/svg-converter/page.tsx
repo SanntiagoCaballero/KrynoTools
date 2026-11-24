@@ -171,18 +171,18 @@ export default function SvgConverterPage() {
                                     <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                                         Escala de Resolución:
                                     </label>
-                                    <div className="mt-2 flex gap-3">
+                                    <div className="mt-2 grid grid-cols-3 gap-2">
                                         {[1, 2, 4].map((s) => (
                                             <button
                                                 key={s}
                                                 type="button"
                                                 onClick={() => { setScale(s); setDownloadUrl(null); }}
-                                                className={`flex-1 rounded-lg py-2 text-sm font-semibold transition-all ${scale === s
+                                                className={`min-w-0 rounded-lg py-2 px-1 text-xs sm:text-sm font-semibold transition-all truncate text-center ${scale === s
                                                     ? 'bg-indigo-600 text-white shadow-sm'
                                                     : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                                                     }`}
                                             >
-                                                {s}x {s === 1 ? '(Estándar)' : s === 2 ? '(HD)' : '(Ultra 4K)'}
+                                                {s}x {s === 1 ? '(Estándar)' : s === 2 ? '(HD)' : '(4K)'}
                                             </button>
                                         ))}
                                     </div>
@@ -193,13 +193,13 @@ export default function SvgConverterPage() {
                                     <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                                         Formato de Salida:
                                     </label>
-                                    <div className="mt-2 flex gap-3">
+                                    <div className="mt-2 grid grid-cols-2 gap-2">
                                         {(['png', 'webp'] as const).map((fmt) => (
                                             <button
                                                 key={fmt}
                                                 type="button"
                                                 onClick={() => { setFormat(fmt); setDownloadUrl(null); }}
-                                                className={`flex-1 rounded-lg py-2 text-sm font-semibold uppercase transition-all ${format === fmt
+                                                className={`min-w-0 rounded-lg py-2 px-2 text-xs sm:text-sm font-semibold uppercase transition-all text-center ${format === fmt
                                                     ? 'bg-indigo-600 text-white shadow-sm'
                                                     : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                                                     }`}
@@ -215,7 +215,7 @@ export default function SvgConverterPage() {
                                     <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                                         Fondo:
                                     </label>
-                                    <div className="mt-2 flex gap-3">
+                                    <div className="mt-2 grid grid-cols-3 gap-2">
                                         {[
                                             { id: 'transparent', label: 'Transparente' },
                                             { id: 'white', label: 'Blanco' },
@@ -225,7 +225,7 @@ export default function SvgConverterPage() {
                                                 key={bg.id}
                                                 type="button"
                                                 onClick={() => { setBackground(bg.id as typeof background); setDownloadUrl(null); }}
-                                                className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-all ${background === bg.id
+                                                className={`min-w-0 rounded-lg py-2 px-1 text-xs font-semibold transition-all truncate text-center ${background === bg.id
                                                     ? 'bg-indigo-600 text-white shadow-sm'
                                                     : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                                                     }`}

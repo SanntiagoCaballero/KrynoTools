@@ -193,7 +193,7 @@ export default function QrGeneratorPage() {
                                     ? '⚠️ Colores idénticos: el código QR no será visible.'
                                     : `⚠️ Contraste insuficiente (${contrastRatio.toFixed(1)}:1): los lectores ópticos no podrán escanear este código.`}
                             </p>
-                            <div className="mt-3 flex gap-2">
+                            <div className="mt-3 flex flex-wrap gap-2">
                                 <button
                                     type="button"
                                     onClick={fixContrast}
@@ -224,12 +224,12 @@ export default function QrGeneratorPage() {
                             <img
                                 src={qrDataUrl}
                                 alt="Código QR Generado"
-                                className="rounded-xl shadow-md ring-1 ring-slate-900/10"
+                                className="max-w-full h-auto object-contain rounded-xl shadow-md ring-1 ring-slate-900/10"
                             />
                             <a
                                 href={qrDataUrl}
                                 download="KrynoTools-QR.png"
-                                className={`inline-flex items-center rounded-lg px-6 py-3 font-semibold text-white shadow-sm transition-colors ${isIdenticalColor
+                                className={`inline-flex max-w-full items-center justify-center text-center rounded-lg px-6 py-3 font-semibold text-white shadow-sm transition-colors ${isIdenticalColor
                                     ? 'cursor-not-allowed bg-slate-400 opacity-60 pointer-events-none'
                                     : 'bg-indigo-600 hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2'
                                 }`}

@@ -103,11 +103,11 @@ export default function Base64ConverterPage() {
 
             {/* Selector de modo */}
             <div className="mb-6 flex justify-center">
-                <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+                <div className="flex flex-wrap justify-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
                     <button
                         type="button"
                         onClick={() => { setMode('base64'); setOutput(''); setError(null); }}
-                        className={`rounded-lg px-5 py-2 text-sm font-semibold transition-all ${mode === 'base64'
+                        className={`rounded-lg px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold transition-all ${mode === 'base64'
                             ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                             }`}
@@ -117,7 +117,7 @@ export default function Base64ConverterPage() {
                     <button
                         type="button"
                         onClick={() => { setMode('url'); setOutput(''); setError(null); }}
-                        className={`rounded-lg px-5 py-2 text-sm font-semibold transition-all ${mode === 'url'
+                        className={`rounded-lg px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold transition-all ${mode === 'url'
                             ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                             }`}
@@ -127,7 +127,7 @@ export default function Base64ConverterPage() {
                     <button
                         type="button"
                         onClick={() => { setMode('file'); setOutput(''); setError(null); }}
-                        className={`rounded-lg px-5 py-2 text-sm font-semibold transition-all ${mode === 'file'
+                        className={`rounded-lg px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold transition-all ${mode === 'file'
                             ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                             }`}
@@ -157,7 +157,7 @@ export default function Base64ConverterPage() {
                             placeholder="Pega o escribe tu texto aquí..."
                             className="h-72 w-full resize-none rounded-xl border border-slate-300 bg-slate-50 p-4 font-mono text-sm text-slate-900 shadow-inner focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                         />
-                        <div className="mt-4 flex gap-3">
+                        <div className="mt-4 flex flex-col sm:flex-row gap-3">
                             <button
                                 type="button"
                                 onClick={encodeText}

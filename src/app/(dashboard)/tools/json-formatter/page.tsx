@@ -79,10 +79,10 @@ export default function JsonFormatterPage() {
                         onChange={(e) => setInputData(e.target.value)}
                         placeholder='{"ejemplo": "Pega tu código aquí"}'
                         spellCheck={false}
-                        className="h-[500px] w-full resize-none rounded-xl border border-slate-300 bg-white p-4 font-mono text-sm leading-relaxed text-slate-800 shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                        className="h-[320px] sm:h-[480px] w-full resize-none rounded-xl border border-slate-300 bg-white p-4 font-mono text-sm leading-relaxed text-slate-800 shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                     />
 
-                    <menu className="mt-4 flex gap-4 p-0">
+                    <menu className="mt-4 flex flex-col sm:flex-row gap-3 p-0">
                         <button
                             type="button"
                             onClick={() => processJson('format')}
@@ -117,7 +117,7 @@ export default function JsonFormatterPage() {
                         </button>
                     </div>
 
-                    <div className="relative h-[500px] w-full overflow-hidden rounded-xl border border-slate-300 bg-slate-50 shadow-sm dark:border-slate-700 dark:bg-slate-950">
+                    <div className="relative h-[320px] sm:h-[480px] w-full overflow-hidden rounded-xl border border-slate-300 bg-slate-50 shadow-sm dark:border-slate-700 dark:bg-slate-950">
                         {error ? (
                             <div role="alert" className="flex h-full flex-col items-center justify-center p-8 text-center text-red-600 dark:text-red-400">
                                 <svg aria-hidden="true" className="mb-3 h-10 w-10 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">

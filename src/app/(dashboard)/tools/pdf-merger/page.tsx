@@ -142,11 +142,11 @@ export default function PdfMergerPage() {
                                 key={`${file.name}-${index}`}
                                 className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900"
                             >
-                                <div className="flex items-center gap-3 overflow-hidden">
+                                <div className="flex min-w-0 flex-1 items-center gap-3">
                                     <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
                                         {index + 1}
                                     </span>
-                                    <div className="flex flex-col overflow-hidden">
+                                    <div className="flex min-w-0 flex-1 flex-col">
                                         <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-200">
                                             {file.name}
                                         </span>
@@ -156,7 +156,7 @@ export default function PdfMergerPage() {
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-1 flex-shrink-0 ml-2">
                                     <button
                                         type="button"
                                         onClick={() => handleMoveUp(index)}
