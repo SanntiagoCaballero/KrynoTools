@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { getAllTools, ToolCategory } from '@/core/registry/tools-registry';
+import { ThemeToggle } from '@/components/theme/theme-toggle';
 
 const categoryLabels: Record<ToolCategory, string> = {
     image: 'Imágenes y Multimedia',
@@ -57,8 +58,8 @@ export function Sidebar() {
                                             href={`/tools/${tool.slug}`}
                                             aria-current={isActive ? 'page' : undefined}
                                             className={`group flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${isActive
-                                                    ? 'bg-indigo-100 text-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-300'
-                                                    : 'text-slate-700 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/50 dark:hover:text-white'
+                                                ? 'bg-indigo-100 text-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-300'
+                                                : 'text-slate-700 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/50 dark:hover:text-white'
                                                 }`}
                                         >
                                             <span className="truncate">{tool.name}</span>
@@ -71,16 +72,23 @@ export function Sidebar() {
                 ))}
             </nav>
 
-            <footer className="mt-8 px-2">
-                <div className="rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
-                        Procesamiento 100% Privado
-                    </p>
-                    <p className="mt-1 text-[10px] text-slate-500">
-                        Tus archivos no se suben a servidores.
-                    </p>
+                <div className="mt-auto pt-6 px-2">
+                    <span className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Apariencia
+                    </span>
+                    <ThemeToggle showLabels className="w-full justify-between" />
                 </div>
-            </footer>
+
+                <footer className="mt-6 px-2">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                            Procesamiento 100% Privado
+                        </p>
+                        <p className="mt-1 text-[10px] text-slate-500">
+                            Tus archivos no se suben a servidores.
+                        </p>
+                    </div>
+                </footer>
         </aside>
     );
 }
