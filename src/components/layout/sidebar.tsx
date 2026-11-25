@@ -10,6 +10,7 @@ const categoryLabels: Record<ToolCategory, string> = {
     pdf: 'Documentos PDF',
     dev: 'Utilidades Dev',
     utility: 'Herramientas Varias',
+    game: 'Minijuegos & Pausa',
 };
 
 interface SidebarProps {

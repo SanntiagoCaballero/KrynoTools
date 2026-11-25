@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ToolCategorySchema = z.enum(['pdf', 'image', 'dev', 'utility']);
+export const ToolCategorySchema = z.enum(['pdf', 'image', 'dev', 'utility', 'game']);
 export type ToolCategory = z.infer<typeof ToolCategorySchema>;
 
 export const ExecutionEngineSchema = z.enum([
@@ -211,6 +211,46 @@ export const TOOLS_REGISTRY: Readonly<Record<string, ToolDefinition>> = {
         engine: 'client-memory',
         maxFileSizeMB: 25,
         allowedMimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
+    },
+    'sliding-puzzle': {
+        id: 'tool-20',
+        slug: 'sliding-puzzle',
+        name: 'Rompecabezas con Fotos',
+        description: 'Arma rompecabezas deslizantes con tus propias fotos o plantillas en niveles 3x3, 4x4 y 5x5.',
+        category: 'game',
+        engine: 'client-memory',
+        maxFileSizeMB: 20,
+        allowedMimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
+    },
+    'retro-snake': {
+        id: 'tool-21',
+        slug: 'retro-snake',
+        name: 'Snake Clásico Retro',
+        description: 'El legendario juego de la serpiente estilo arcade de 8 bits con sonido sintetizado y récord.',
+        category: 'game',
+        engine: 'client-memory',
+        maxFileSizeMB: 0,
+        allowedMimeTypes: [],
+    },
+    'memory-match': {
+        id: 'tool-22',
+        slug: 'memory-match',
+        name: 'Juego de Memoria Visual',
+        description: 'Encuentra las parejas de cartas en el menor tiempo y movimientos con efectos 3D.',
+        category: 'game',
+        engine: 'client-memory',
+        maxFileSizeMB: 0,
+        allowedMimeTypes: [],
+    },
+    'typing-test': {
+        id: 'tool-23',
+        slug: 'typing-test',
+        name: 'Test de Mecanografía y Velocidad',
+        description: 'Mide tu velocidad de escritura (WPM), precisión y pulsaciones en tiempo real con modos de palabras o código.',
+        category: 'game',
+        engine: 'client-memory',
+        maxFileSizeMB: 0,
+        allowedMimeTypes: [],
     },
 } as const;
 
