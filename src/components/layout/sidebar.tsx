@@ -86,12 +86,32 @@ export function Sidebar({ onNavigate }: SidebarProps = {}) {
                 <ThemeToggle showLabels className="w-full" />
             </div>
 
-            <footer className="mt-5 px-1">
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            <footer className="mt-5 px-1 space-y-2.5">
+                {/* Cápsula del Creador */}
+                <Link
+                    href="/#creador"
+                    onClick={onNavigate}
+                    className="group flex items-center gap-2.5 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50/60 to-white p-2.5 transition-all hover:border-indigo-300 hover:shadow-2xs dark:border-indigo-950/60 dark:from-indigo-950/20 dark:to-slate-900 dark:hover:border-indigo-800"
+                >
+                    <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white text-xs shadow-2xs">
+                        SC
+                        <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                            Santiago Caballero
+                        </span>
+                        <span className="block truncate text-[10px] text-slate-500 dark:text-slate-400">
+                            Líder Frontend & Creador
+                        </span>
+                    </div>
+                </Link>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+                    <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                         Procesamiento 100% Privado
                     </p>
-                    <p className="mt-1 text-[10px] text-slate-500">
+                    <p className="mt-0.5 text-[10px] text-slate-500">
                         Tus archivos no se suben a servidores.
                     </p>
                 </div>
