@@ -5,6 +5,12 @@ import { Dropzone } from '@/components/ui/dropzone';
 
 const EMOJI_PRESETS = ['😂', '🔥', '💀', '🤡', '👀', '❤️', '🚀', '👏', '😱', '🗿'];
 
+function formatTime(seconds: number): string {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
 export default function WhatsAppStickerMakerPage() {
     // Estado de la imagen
     const [imageFile, setImageFile] = useState<File | null>(null);
@@ -29,10 +35,14 @@ export default function WhatsAppStickerMakerPage() {
     const [stickerUrl, setStickerUrl] = useState<string | null>(null);
     const [stickerSizeKB, setStickerSizeKB] = useState<number>(0);
 
-    // Estado del audio
+    // Estado del audio y recortador interactivo (máx 10s oficial de WhatsApp)
     const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
     const [audioUrl, setAudioUrl] = useState<string | null>(null);
     const [audioName, setAudioName] = useState<string>('');
+    const [audioDuration, setAudioDuration] = useState<number>(0);
+    const [audioStartTime, setAudioStartTime] = useState<number>(0);
+    const [audioClipDuration, setAudioClipDuration] = useState<number>(5);
+    const [isPlayingClip, setIsPlayingClip] = useState<boolean>(false);
     const [isRecording, setIsRecording] = useState<boolean>(false);
     const [recordingTime, setRecordingTime] = useState<number>(0);
 
@@ -44,6 +54,8 @@ export default function WhatsAppStickerMakerPage() {
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
     const recordingTimerRef = useRef<NodeJS.Timeout>();
+    const clipTimeoutRef = useRef<NodeJS.Timeout>();
+    const previewAudioRef = useRef<HTMLAudioElement | null>(null);
 
     useEffect(() => {
         return () => {
@@ -209,18 +221,62 @@ export default function WhatsAppStickerMakerPage() {
         renderCanvas();
     }, [renderCanvas]);
 
-    // Manejo de carga de audio
+    // Manejo de carga de audio con detección de duración para recortador
     const handleAudioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
         if (audioUrl) URL.revokeObjectURL(audioUrl);
+        const url = URL.createObjectURL(file);
         setAudioBlob(file);
-        setAudioUrl(URL.createObjectURL(file));
+        setAudioUrl(url);
         setAudioName(file.name);
+        setAudioStartTime(0);
+
+        // Detección automática de la duración total
+        const tempAudio = new Audio(url);
+        tempAudio.onloadedmetadata = () => {
+            const dur = Math.floor(tempAudio.duration) || 0;
+            setAudioDuration(dur);
+            if (dur > 0 && dur < 5) {
+                setAudioClipDuration(dur);
+            } else {
+                setAudioClipDuration(5);
+            }
+        };
     };
 
-    // Grabación de audio con el micrófono
+    // Preescucha del fragmento recortado
+    const togglePlayClip = useCallback(() => {
+        if (!audioUrl) return;
+
+        if (isPlayingClip) {
+            if (previewAudioRef.current) {
+                previewAudioRef.current.pause();
+            }
+            if (clipTimeoutRef.current) clearTimeout(clipTimeoutRef.current);
+            setIsPlayingClip(false);
+            return;
+        }
+
+        const audio = new Audio(audioUrl);
+        previewAudioRef.current = audio;
+        audio.currentTime = audioStartTime;
+        audio.play().catch(() => {});
+        setIsPlayingClip(true);
+
+        if (clipTimeoutRef.current) clearTimeout(clipTimeoutRef.current);
+        clipTimeoutRef.current = setTimeout(() => {
+            audio.pause();
+            setIsPlayingClip(false);
+        }, audioClipDuration * 1000);
+
+        audio.onended = () => {
+            setIsPlayingClip(false);
+        };
+    }, [audioUrl, isPlayingClip, audioStartTime, audioClipDuration]);
+
+    // Grabación de audio con el micrófono (límite oficial WhatsApp 10s)
     const startRecording = async () => {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -235,9 +291,13 @@ export default function WhatsAppStickerMakerPage() {
                 stream.getTracks().forEach((track) => track.stop());
                 const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
                 if (audioUrl) URL.revokeObjectURL(audioUrl);
+                const url = URL.createObjectURL(blob);
                 setAudioBlob(blob);
-                setAudioUrl(URL.createObjectURL(blob));
+                setAudioUrl(url);
                 setAudioName('audio-grabado.webm');
+                setAudioDuration(recordingTime);
+                setAudioStartTime(0);
+                setAudioClipDuration(Math.min(recordingTime, 10));
             };
 
             recorder.start();
@@ -247,9 +307,9 @@ export default function WhatsAppStickerMakerPage() {
 
             recordingTimerRef.current = setInterval(() => {
                 setRecordingTime((prev) => {
-                    if (prev >= 6) {
+                    if (prev >= 10) {
                         stopRecording();
-                        return 6;
+                        return 10;
                     }
                     return prev + 1;
                 });
@@ -268,7 +328,7 @@ export default function WhatsAppStickerMakerPage() {
         }
     };
 
-    // Generación de Video-Sticker (MP4/WebM en bucle con pista de audio)
+    // Generación de Video-Sticker en bucle con la pista de audio recortada
     const generateVideoSticker = async () => {
         const canvas = canvasRef.current;
         if (!canvas || !audioUrl) return;
@@ -277,13 +337,12 @@ export default function WhatsAppStickerMakerPage() {
         if (videoUrl) URL.revokeObjectURL(videoUrl);
 
         try {
-            // Reproductor de audio para sintetizar la pista
             const audioElement = new Audio(audioUrl);
+            audioElement.currentTime = audioStartTime; // Inicia exactamente en el segundo configurado
             await audioElement.play();
 
             const canvasStream = canvas.captureStream(30);
 
-            // AudioContext para capturar la pista de audio en el stream de video
             const audioCtx = new AudioContext();
             const source = audioCtx.createMediaElementSource(audioElement);
             const destination = audioCtx.createMediaStreamDestination();
@@ -312,8 +371,8 @@ export default function WhatsAppStickerMakerPage() {
 
             recorder.start();
 
-            // Detener grabación a los 4 segundos o cuando termine el audio
-            const recordDuration = Math.min(4500, (audioElement.duration || 4) * 1000);
+            // Grabar la duración exacta del recorte (máximo 10s según estándar oficial de WhatsApp)
+            const recordDuration = Math.min(audioClipDuration * 1000, 10000);
             setTimeout(() => {
                 if (recorder.state === 'recording') {
                     recorder.stop();
@@ -355,11 +414,21 @@ export default function WhatsAppStickerMakerPage() {
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                     {/* Panel de Configuración y Edición (Izquierda) */}
                     <div className="space-y-6 lg:col-span-7">
-                        {/* 1. Ajuste de Recorte y Escala */}
+                        {/* 1. Ajuste de Recorte, Encuadre y Escala */}
                         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                            <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-3">
-                                1. Encuadre y Forma
-                            </span>
+                            <div className="flex items-center justify-between mb-3">
+                                <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    1. Encuadre, Recorte y Forma
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => { setScale(1); setOffsetX(0); setOffsetY(0); }}
+                                    className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                                >
+                                    Restablecer posición
+                                </button>
+                            </div>
+
                             <div className="grid grid-cols-3 gap-2 mb-4">
                                 {[
                                     { id: 'rounded', label: 'Borde Suave' },
@@ -383,7 +452,7 @@ export default function WhatsAppStickerMakerPage() {
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
                                     <label htmlFor="scale-slider" className="text-xs text-slate-500 block mb-1">
-                                        Zoom / Tamaño ({Math.round(scale * 100)}%)
+                                        Zoom / Escala ({Math.round(scale * 100)}%)
                                     </label>
                                     <input
                                         id="scale-slider"
@@ -398,7 +467,7 @@ export default function WhatsAppStickerMakerPage() {
                                 </div>
                                 <div>
                                     <label htmlFor="outline-slider" className="text-xs text-slate-500 block mb-1">
-                                        Borde Blanco de Sticker ({outlineWidth} px)
+                                        Borde Blanco Sticker ({outlineWidth} px)
                                     </label>
                                     <input
                                         id="outline-slider"
@@ -412,6 +481,40 @@ export default function WhatsAppStickerMakerPage() {
                                             setOutlineWidth(v);
                                             setHasOutline(v > 0);
                                         }}
+                                        className="w-full accent-indigo-600"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Desplazamiento X e Y para encuadrar caras o detalles */}
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                <div>
+                                    <label htmlFor="offset-x-slider" className="text-xs text-slate-500 block mb-1">
+                                        Mover Horizontal (X: {offsetX}px)
+                                    </label>
+                                    <input
+                                        id="offset-x-slider"
+                                        type="range"
+                                        min="-180"
+                                        max="180"
+                                        step="5"
+                                        value={offsetX}
+                                        onChange={(e) => setOffsetX(parseInt(e.target.value, 10))}
+                                        className="w-full accent-indigo-600"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="offset-y-slider" className="text-xs text-slate-500 block mb-1">
+                                        Mover Vertical (Y: {offsetY}px)
+                                    </label>
+                                    <input
+                                        id="offset-y-slider"
+                                        type="range"
+                                        min="-180"
+                                        max="180"
+                                        step="5"
+                                        value={offsetY}
+                                        onChange={(e) => setOffsetY(parseInt(e.target.value, 10))}
                                         className="w-full accent-indigo-600"
                                     />
                                 </div>
@@ -481,36 +584,109 @@ export default function WhatsAppStickerMakerPage() {
                             </div>
                         </div>
 
-                        {/* 3. Módulo de Audio Opcional (Sticker con Sonido) */}
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                            <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-3">
-                                3. Pista de Sonido (Opcional para Sticker con Audio)
-                            </span>
+                        {/* 3. Módulo de Audio y Recortador Inteligente (Sound Stickers de hasta 10s) */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+                            <div className="flex items-center justify-between">
+                                <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    3. Pista de Sonido (Sound Sticker)
+                                </span>
+                                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                                    Límite oficial: 10s
+                                </span>
+                            </div>
 
-                            <div className="flex flex-wrap items-center gap-3 mb-3">
-                                <label className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                                    📁 Subir Audio (MP3/WAV)
+                            <div className="flex flex-wrap items-center gap-3">
+                                <label className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 shadow-2xs">
+                                    📁 Subir Canción o Audio (MP3/WAV/M4A)
                                     <input type="file" accept="audio/*" onChange={handleAudioUpload} className="hidden" />
                                 </label>
 
                                 <button
                                     type="button"
                                     onClick={isRecording ? stopRecording : startRecording}
-                                    className={`rounded-lg px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors ${isRecording ? 'bg-red-600 hover:bg-red-700 animate-pulse' : 'bg-slate-800 hover:bg-slate-900 dark:bg-slate-700'}`}
+                                    className={`rounded-lg px-3 py-2 text-xs font-semibold text-white shadow-2xs transition-colors ${isRecording ? 'bg-red-600 hover:bg-red-700 animate-pulse' : 'bg-slate-800 hover:bg-slate-900 dark:bg-slate-700'}`}
                                 >
-                                    {isRecording ? `⏹ Detener (${recordingTime}s / máx 6s)` : '🎙️ Grabar con Micrófono'}
+                                    {isRecording ? `⏹ Detener (${recordingTime}s / máx 10s)` : '🎙️ Grabar con Micrófono'}
                                 </button>
                             </div>
 
+                            {/* Panel Recortador de Audio si hay pista cargada */}
                             {audioUrl && (
-                                <div className="mt-3 flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/30">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <span className="text-base">🎵</span>
-                                        <span className="truncate text-xs font-medium text-indigo-900 dark:text-indigo-300">
-                                            {audioName}
-                                        </span>
+                                <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/30 space-y-3">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-200/50 dark:border-indigo-800/50 pb-2.5">
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <span className="text-base">🎵</span>
+                                            <span className="truncate text-xs font-bold text-indigo-950 dark:text-indigo-200">
+                                                {audioName}
+                                            </span>
+                                        </div>
+                                        {audioDuration > 0 && (
+                                            <span className="text-[11px] font-mono text-indigo-700 dark:text-indigo-300 font-semibold whitespace-nowrap">
+                                                Duración total: {formatTime(audioDuration)}
+                                            </span>
+                                        )}
                                     </div>
-                                    <audio src={audioUrl} controls className="h-8 w-44" />
+
+                                    {/* Explicación de límite oficial */}
+                                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                                        WhatsApp permite stickers con audio de hasta <strong>10 segundos</strong>. Si subiste una canción completa, usa el slider para elegir exactamente qué parte reproducir (ejemplo: el coro o un remate).
+                                    </p>
+
+                                    {/* Controles de Selección de Fragmento */}
+                                    {audioDuration > 0 && (
+                                        <div className="space-y-3 pt-1">
+                                            <div>
+                                                <div className="flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                                    <span>Inicio del recorte: <strong className="font-mono text-indigo-600 dark:text-indigo-400">{formatTime(audioStartTime)}</strong></span>
+                                                    <span>Fin: <strong className="font-mono text-indigo-600 dark:text-indigo-400">{formatTime(Math.min(audioDuration, audioStartTime + audioClipDuration))}</strong></span>
+                                                </div>
+                                                <input
+                                                    type="range"
+                                                    min="0"
+                                                    max={Math.max(0, audioDuration - audioClipDuration)}
+                                                    step="1"
+                                                    value={audioStartTime}
+                                                    onChange={(e) => setAudioStartTime(parseInt(e.target.value, 10))}
+                                                    className="w-full accent-indigo-600 cursor-pointer"
+                                                />
+                                            </div>
+
+                                            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                                {/* Selector de Duración del Clip */}
+                                                <div className="flex items-center gap-1.5 text-xs">
+                                                    <span className="text-slate-500 text-[11px]">Duración:</span>
+                                                    {[3, 5, 10].map((dur) => (
+                                                        <button
+                                                            key={dur}
+                                                            type="button"
+                                                            onClick={() => setAudioClipDuration(Math.min(dur, audioDuration || dur))}
+                                                            className={`px-2 py-1 rounded-md text-xs font-semibold transition-all ${
+                                                                audioClipDuration === dur
+                                                                    ? 'bg-indigo-600 text-white shadow-2xs'
+                                                                    : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                                                            }`}
+                                                        >
+                                                            {dur}s {dur === 10 && '⭐'}
+                                                        </button>
+                                                    ))}
+                                                </div>
+
+                                                {/* Botón de Preescucha */}
+                                                <button
+                                                    type="button"
+                                                    onClick={togglePlayClip}
+                                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                                                        isPlayingClip
+                                                            ? 'bg-amber-500 text-white animate-pulse'
+                                                            : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs'
+                                                    }`}
+                                                >
+                                                    <span>{isPlayingClip ? '⏸️ Pausar' : '▶️ Escuchar fragmento'}</span>
+                                                    <span className="font-mono text-[10px] opacity-80">({audioClipDuration}s)</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
