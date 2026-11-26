@@ -233,12 +233,13 @@ export default function WhatsAppStickerMakerPage() {
         setAudioName(file.name);
         setAudioStartTime(0);
 
-        // Detección automática de la duración total
+        // Detección automática de la duración total (soporta desde 0.5s hasta canciones largas)
         const tempAudio = new Audio(url);
         tempAudio.onloadedmetadata = () => {
-            const dur = Math.floor(tempAudio.duration) || 0;
+            const rawDur = tempAudio.duration || 1;
+            const dur = Math.max(1, Math.ceil(rawDur));
             setAudioDuration(dur);
-            if (dur > 0 && dur < 5) {
+            if (dur < 5) {
                 setAudioClipDuration(dur);
             } else {
                 setAudioClipDuration(5);
@@ -371,8 +372,8 @@ export default function WhatsAppStickerMakerPage() {
 
             recorder.start();
 
-            // Grabar la duración exacta del recorte (máximo 10s según estándar oficial de WhatsApp)
-            const recordDuration = Math.min(audioClipDuration * 1000, 10000);
+            // Grabar la duración del recorte (mínimo 1.5s para loop fluido de video y máximo 10s según WhatsApp)
+            const recordDuration = Math.max(1500, Math.min(audioClipDuration * 1000, 10000));
             setTimeout(() => {
                 if (recorder.state === 'recording') {
                     recorder.stop();
