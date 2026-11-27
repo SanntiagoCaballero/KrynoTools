@@ -15,6 +15,8 @@ export default function ImagesToPdfPage() {
     const [pageSize, setPageSize] = useState<'a4' | 'letter' | 'fit'>('a4');
     const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
     const [margin, setMargin] = useState<number>(20);
+    const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+    const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
     const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
     const [downloadSize, setDownloadSize] = useState<string>('');
@@ -57,6 +59,27 @@ export default function ImagesToPdfPage() {
             next[targetIndex] = temp;
             return next;
         });
+        setDownloadUrl(null);
+    };
+
+    // Reordenamiento interactivo con Drag and Drop nativo
+    const handleDragStart = (index: number) => {
+        setDraggedIndex(index);
+    };
+
+    const handleDragOver = (e: React.DragEvent) => {
+        e.preventDefault();
+    };
+
+    const handleDrop = (targetIndex: number) => {
+        if (draggedIndex === null || draggedIndex === targetIndex) return;
+        setImages((prev) => {
+            const next = [...prev];
+            const [draggedItem] = next.splice(draggedIndex, 1);
+            next.splice(targetIndex, 0, draggedItem);
+            return next;
+        });
+        setDraggedIndex(null);
         setDownloadUrl(null);
     };
 
@@ -252,72 +275,183 @@ export default function ImagesToPdfPage() {
                         </div>
                     </div>
 
-                    {/* Lista y Reordenamiento de Imágenes */}
+                    {/* Lista y Reordenamiento de Imágenes con Drag & Drop */}
                     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <div className="mb-4 flex items-center justify-between">
-                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                Fotos en cola ({images.length})
-                            </span>
-                            <span className="text-xs text-slate-500">Usa las flechas para ordenar las páginas</span>
+                        <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+                            <div>
+                                <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                                    Fotos en cola ({images.length} {images.length === 1 ? 'página' : 'páginas'})
+                                </span>
+                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                    💡 Arrastra las tarjetas para reordenar las hojas del PDF o usa las flechas.
+                                </p>
+                            </div>
+
+                            {/* Alternador de Vista (Cuadrícula / Lista) */}
+                            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-lg self-start sm:self-auto text-xs font-semibold">
+                                <button
+                                    type="button"
+                                    onClick={() => setViewMode('grid')}
+                                    className={`px-2.5 py-1 rounded-md transition-all ${
+                                        viewMode === 'grid'
+                                            ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-2xs'
+                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                                    }`}
+                                >
+                                    Cuadrícula
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setViewMode('list')}
+                                    className={`px-2.5 py-1 rounded-md transition-all ${
+                                        viewMode === 'list'
+                                            ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-2xs'
+                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                                    }`}
+                                >
+                                    Lista
+                                </button>
+                            </div>
                         </div>
 
-                        <ul className="space-y-3">
-                            {images.map((item, index) => (
-                                <li
-                                    key={item.id}
-                                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950"
-                                >
-                                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                                        <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                                            {index + 1}
-                                        </span>
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img
-                                            src={item.previewUrl}
-                                            alt={item.file.name}
-                                            className="h-12 w-12 flex-shrink-0 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-800"
-                                        />
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-200">
+                        {/* Modo Cuadrícula Visual */}
+                        {viewMode === 'grid' ? (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                                {images.map((item, index) => (
+                                    <div
+                                        key={item.id}
+                                        draggable
+                                        onDragStart={() => handleDragStart(index)}
+                                        onDragOver={handleDragOver}
+                                        onDrop={() => handleDrop(index)}
+                                        className={`group relative flex flex-col justify-between rounded-xl border bg-slate-50 dark:bg-slate-950 p-2.5 transition-all cursor-grab active:cursor-grabbing hover:shadow-md ${
+                                            draggedIndex === index
+                                                ? 'border-indigo-500 opacity-40 scale-95 ring-2 ring-indigo-500/20'
+                                                : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-800'
+                                        }`}
+                                    >
+                                        {/* Badge de Número de Página y Botón Eliminar */}
+                                        <div className="flex items-center justify-between mb-2">
+                                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white shadow-2xs">
+                                                {index + 1}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => removeImage(item.id)}
+                                                aria-label="Eliminar página"
+                                                className="rounded-md p-1 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                                            >
+                                                ✕
+                                            </button>
+                                        </div>
+
+                                        {/* Miniatura de la Imagen */}
+                                        <div className="relative aspect-3/4 w-full overflow-hidden rounded-lg bg-slate-200/50 dark:bg-slate-800/50 flex items-center justify-center">
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={item.previewUrl}
+                                                alt={item.file.name}
+                                                className="h-full w-full object-contain pointer-events-none"
+                                            />
+                                        </div>
+
+                                        {/* Nombre y Controles rápidos */}
+                                        <div className="mt-2 flex items-center justify-between gap-1">
+                                            <span className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-300">
                                                 {item.file.name}
-                                            </p>
-                                            <p className="text-xs text-slate-500">
-                                                {(item.file.size / 1024 / 1024).toFixed(2)} MB
-                                            </p>
+                                            </span>
+                                            <div className="flex items-center gap-0.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => moveImage(index, 'up')}
+                                                    disabled={index === 0}
+                                                    title="Mover hacia la izquierda"
+                                                    className="rounded p-1 text-[11px] text-slate-400 hover:text-indigo-600 disabled:opacity-20"
+                                                >
+                                                    ←
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => moveImage(index, 'down')}
+                                                    disabled={index === images.length - 1}
+                                                    title="Mover hacia la derecha"
+                                                    className="rounded p-1 text-[11px] text-slate-400 hover:text-indigo-600 disabled:opacity-20"
+                                                >
+                                                    →
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
+                                ))}
+                            </div>
+                        ) : (
+                            /* Modo Lista */
+                            <ul className="space-y-3">
+                                {images.map((item, index) => (
+                                    <li
+                                        key={item.id}
+                                        draggable
+                                        onDragStart={() => handleDragStart(index)}
+                                        onDragOver={handleDragOver}
+                                        onDrop={() => handleDrop(index)}
+                                        className={`flex items-center justify-between gap-3 rounded-xl border bg-slate-50 p-3 dark:bg-slate-950 transition-all cursor-grab active:cursor-grabbing ${
+                                            draggedIndex === index
+                                                ? 'border-indigo-500 opacity-40 ring-2 ring-indigo-500/20'
+                                                : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300'
+                                        }`}
+                                    >
+                                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                                            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                                                {index + 1}
+                                            </span>
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={item.previewUrl}
+                                                alt={item.file.name}
+                                                className="h-12 w-12 flex-shrink-0 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-800 pointer-events-none"
+                                            />
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                                    {item.file.name}
+                                                </p>
+                                                <p className="text-xs text-slate-500">
+                                                    {(item.file.size / 1024 / 1024).toFixed(2)} MB
+                                                </p>
+                                            </div>
+                                        </div>
 
-                                    <div className="flex flex-shrink-0 items-center gap-1">
-                                        <button
-                                            type="button"
-                                            onClick={() => moveImage(index, 'up')}
-                                            disabled={index === 0}
-                                            aria-label="Subir"
-                                            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 disabled:opacity-30 dark:hover:bg-slate-800"
-                                        >
-                                            ↑
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => moveImage(index, 'down')}
-                                            disabled={index === images.length - 1}
-                                            aria-label="Bajar"
-                                            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 disabled:opacity-30 dark:hover:bg-slate-800"
-                                        >
-                                            ↓
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => removeImage(item.id)}
-                                            aria-label="Eliminar"
-                                            className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
-                                        >
-                                            ✕
-                                        </button>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
+                                        <div className="flex flex-shrink-0 items-center gap-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => moveImage(index, 'up')}
+                                                disabled={index === 0}
+                                                aria-label="Subir"
+                                                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 disabled:opacity-30 dark:hover:bg-slate-800"
+                                            >
+                                                ↑
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => moveImage(index, 'down')}
+                                                disabled={index === images.length - 1}
+                                                aria-label="Bajar"
+                                                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 disabled:opacity-30 dark:hover:bg-slate-800"
+                                            >
+                                                ↓
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => removeImage(item.id)}
+                                                aria-label="Eliminar"
+                                                className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
+                                            >
+                                                ✕
+                                            </button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
 
                         <div className="mt-6 flex justify-end">
                             <button

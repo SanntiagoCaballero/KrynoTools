@@ -50,6 +50,15 @@ export default function WhatsAppStickerMakerPage() {
     const [isVideoGenerating, setIsVideoGenerating] = useState<boolean>(false);
     const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
+    // Estado para interacción táctil y de arrastre directo sobre el lienzo
+    const [isDraggingCanvas, setIsDraggingCanvas] = useState<boolean>(false);
+    const dragStartRef = useRef<{ x: number; y: number; initialOffsetX: number; initialOffsetY: number }>({
+        x: 0,
+        y: 0,
+        initialOffsetX: 0,
+        initialOffsetY: 0,
+    });
+
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
@@ -220,6 +229,40 @@ export default function WhatsAppStickerMakerPage() {
     useEffect(() => {
         renderCanvas();
     }, [renderCanvas]);
+
+    // Manejo de arrastre directo sobre el lienzo para encuadrar la imagen
+    const handleDragStart = (clientX: number, clientY: number) => {
+        if (!imageElement) return;
+        setIsDraggingCanvas(true);
+        dragStartRef.current = {
+            x: clientX,
+            y: clientY,
+            initialOffsetX: offsetX,
+            initialOffsetY: offsetY,
+        };
+    };
+
+    const handleDragMove = (clientX: number, clientY: number) => {
+        if (!isDraggingCanvas) return;
+        const deltaX = clientX - dragStartRef.current.x;
+        const deltaY = clientY - dragStartRef.current.y;
+        const factor = 512 / 320;
+        const newX = Math.round(dragStartRef.current.initialOffsetX + deltaX * factor);
+        const newY = Math.round(dragStartRef.current.initialOffsetY + deltaY * factor);
+        setOffsetX(Math.max(-200, Math.min(200, newX)));
+        setOffsetY(Math.max(-200, Math.min(200, newY)));
+    };
+
+    const handleDragEnd = () => {
+        setIsDraggingCanvas(false);
+    };
+
+    // Zoom interactivo con la rueda del ratón
+    const handleWheelZoom = (e: React.WheelEvent) => {
+        if (!imageElement) return;
+        const delta = e.deltaY < 0 ? 0.05 : -0.05;
+        setScale((prev) => Math.max(0.5, Math.min(2.0, parseFloat((prev + delta).toFixed(2)))));
+    };
 
     // Manejo de carga de audio con detección de duración para recortador
     const handleAudioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -730,9 +773,24 @@ export default function WhatsAppStickerMakerPage() {
                             {/* Canvas Real (Oculto para el renderizado nativo 512x512) */}
                             <canvas ref={canvasRef} width={512} height={512} className="hidden" />
 
-                            {/* Contenedor del Simulador de WhatsApp */}
+                            {/* Contenedor del Simulador de WhatsApp con Arrastre Directo y Zoom */}
                             <div
-                                className={`relative flex items-center justify-center w-full max-w-[320px] aspect-square rounded-2xl p-4 transition-colors ${previewTheme === 'whatsapp-light'
+                                onMouseDown={(e) => handleDragStart(e.clientX, e.clientY)}
+                                onMouseMove={(e) => handleDragMove(e.clientX, e.clientY)}
+                                onMouseUp={handleDragEnd}
+                                onMouseLeave={handleDragEnd}
+                                onTouchStart={(e) => {
+                                    const touch = e.touches[0];
+                                    if (touch) handleDragStart(touch.clientX, touch.clientY);
+                                }}
+                                onTouchMove={(e) => {
+                                    const touch = e.touches[0];
+                                    if (touch) handleDragMove(touch.clientX, touch.clientY);
+                                }}
+                                onTouchEnd={handleDragEnd}
+                                onWheel={handleWheelZoom}
+                                title="Arrastra para encuadrar o usa la rueda del ratón para zoom"
+                                className={`relative flex items-center justify-center w-full max-w-[320px] aspect-square rounded-2xl p-4 transition-colors select-none ${isDraggingCanvas ? 'cursor-grabbing' : 'cursor-grab'} ${previewTheme === 'whatsapp-light'
                                     ? 'bg-[#efeae2] border border-[#d1d7db]'
                                     : previewTheme === 'whatsapp-dark'
                                         ? 'bg-[#0b141a] border border-[#222e35]'
@@ -747,6 +805,10 @@ export default function WhatsAppStickerMakerPage() {
                                         className="h-full w-full object-contain drop-shadow-md select-none pointer-events-none"
                                     />
                                 )}
+                                {/* Indicador sutil de interacción */}
+                                <span className="absolute bottom-2 left-2 right-2 text-center text-[10px] bg-black/40 text-white/90 backdrop-blur-xs py-0.5 px-2 rounded-full pointer-events-none opacity-80 sm:opacity-0 hover:opacity-100 transition-opacity">
+                                    👆 Arrastra para mover • Rueda para zoom
+                                </span>
                             </div>
 
                             <div className="mt-3 text-center">
