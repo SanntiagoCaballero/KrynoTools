@@ -50,6 +50,9 @@ export default function WhatsAppStickerMakerPage() {
     const [isVideoGenerating, setIsVideoGenerating] = useState<boolean>(false);
     const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
+    // Pestaña de ayuda interactiva para WhatsApp
+    const [helpTab, setHelpTab] = useState<'mobile' | 'web' | 'sound'>('mobile');
+
     // Estado para interacción táctil y de arrastre directo sobre el lienzo
     const [isDraggingCanvas, setIsDraggingCanvas] = useState<boolean>(false);
     const dragStartRef = useRef<{ x: number; y: number; initialOffsetX: number; initialOffsetY: number }>({
@@ -425,6 +428,25 @@ export default function WhatsAppStickerMakerPage() {
         } catch (err) {
             console.error('Error generando video sticker:', err);
             setIsVideoGenerating(false);
+        }
+    };
+
+    // Compartir directamente por la hoja de compartir nativa en móviles
+    const shareToWhatsApp = async () => {
+        if (!stickerBlob) return;
+        try {
+            const file = new File([stickerBlob], 'sticker-krynotools.webp', { type: 'image/webp' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    title: 'Sticker KrynoTools',
+                    text: 'Sticker creado con KrynoTools',
+                });
+            } else {
+                alert('Tu navegador no admite compartir archivos directamente. Usa el botón "Descargar Sticker" y sigue los pasos de la guía.');
+            }
+        } catch {
+            // Cancelado por el usuario
         }
     };
 
@@ -823,16 +845,27 @@ export default function WhatsAppStickerMakerPage() {
                             </div>
                         </div>
 
-                        {/* Botones de Descarga */}
+                        {/* Botones de Descarga y Envío */}
                         <div className="space-y-3">
+                            {/* Compartir directo a WhatsApp en móvil */}
+                            {stickerUrl && (
+                                <button
+                                    type="button"
+                                    onClick={shareToWhatsApp}
+                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-md hover:bg-emerald-700 transition-all active:scale-98"
+                                >
+                                    <span>📲 Compartir directo a WhatsApp</span>
+                                </button>
+                            )}
+
                             {/* Descarga Sticker Oficial WebP */}
                             {stickerUrl && (
                                 <a
                                     href={stickerUrl}
                                     download="sticker-krynotools.webp"
-                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition-colors text-center"
+                                    className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-emerald-600 bg-white dark:bg-slate-900 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors text-center"
                                 >
-                                    <span>Descargar Sticker (.webp)</span>
+                                    <span>💾 Descargar Sticker (.webp)</span>
                                 </a>
                             )}
 
@@ -843,7 +876,7 @@ export default function WhatsAppStickerMakerPage() {
                                     download={audioName || 'audio-sticker.webm'}
                                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 py-3 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-colors dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300 text-center"
                                 >
-                                    <span>Descargar Audio del Sticker</span>
+                                    <span>🎵 Descargar Pista de Audio ({audioClipDuration}s)</span>
                                 </a>
                             )}
 
@@ -856,7 +889,7 @@ export default function WhatsAppStickerMakerPage() {
                                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 disabled:opacity-50"
                                 >
                                     <span>
-                                        {isVideoGenerating ? 'Generando video en bucle...' : '🎬 Exportar Video-Sticker con Sonido (.webm)'}
+                                        {isVideoGenerating ? 'Generando video en bucle...' : '🎬 Exportar Video-Sticker (.webm con audio)'}
                                     </span>
                                 </button>
                             )}
@@ -871,16 +904,88 @@ export default function WhatsAppStickerMakerPage() {
                                 </a>
                             )}
 
-                            {/* Instrucción práctica para WhatsApp Web */}
-                            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
-                                <p className="font-bold text-slate-800 dark:text-slate-200 mb-1">
-                                    💡 Cómo usarlo en WhatsApp Web:
-                                </p>
-                                <p>
-                                    1. Descarga el archivo <strong>.webp</strong>.<br />
-                                    2. Arrástralo directamente a cualquier conversación en WhatsApp Web.<br />
-                                    3. Se enviará instantáneamente como sticker. ¡Hazle clic derecho y selecciona <em>&quot;Añadir a favoritos&quot;</em>!
-                                </p>
+                            {/* Guía Explicativa Detallada: Cómo enviarlo como Sticker Auténtico */}
+                            <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3">
+                                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                                    <span className="font-bold text-slate-900 dark:text-white">
+                                        ¿Cómo enviarlo como Sticker en WhatsApp?
+                                    </span>
+                                </div>
+
+                                {/* Selector de Pestaña de Ayuda */}
+                                <div className="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-[11px] font-semibold text-center">
+                                    <button
+                                        type="button"
+                                        onClick={() => setHelpTab('mobile')}
+                                        className={`py-1 rounded-md transition-all ${helpTab === 'mobile' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-2xs font-bold' : 'text-slate-500'}`}
+                                    >
+                                        📱 En Celular
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setHelpTab('sound')}
+                                        className={`py-1 rounded-md transition-all ${helpTab === 'sound' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-2xs font-bold' : 'text-slate-500'}`}
+                                    >
+                                        🔊 Con Sonido
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setHelpTab('web')}
+                                        className={`py-1 rounded-md transition-all ${helpTab === 'web' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-2xs font-bold' : 'text-slate-500'}`}
+                                    >
+                                        💻 En PC / Web
+                                    </button>
+                                </div>
+
+                                {/* Contenido según Pestaña */}
+                                {helpTab === 'mobile' && (
+                                    <div className="space-y-2 text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed animate-in fade-in duration-150">
+                                        <p className="font-semibold text-amber-600 dark:text-amber-400">
+                                            ⚠️ ¡Ojo! Si lo envías desde la Galería como foto, WhatsApp lo enviará como imagen normal.
+                                        </p>
+                                        <p className="font-bold text-slate-800 dark:text-slate-200">
+                                            Para enviarlo como STICKER troquelado:
+                                        </p>
+                                        <ol className="list-decimal pl-4 space-y-1">
+                                            <li>Descarga el archivo <strong>.webp</strong> desde el botón superior.</li>
+                                            <li>Abre cualquier chat en WhatsApp y toca el icono de <strong>Stickers</strong> (la carita en el campo de texto).</li>
+                                            <li>Ve a la pestaña de stickers y toca el botón <strong>&quot;Crear&quot;</strong> (o el icono <strong>+</strong>).</li>
+                                            <li>Selecciona la imagen que descargaste. ¡WhatsApp la enviará automáticamente como sticker oficial y quedará en tus favoritos!</li>
+                                        </ol>
+                                    </div>
+                                )}
+
+                                {helpTab === 'sound' && (
+                                    <div className="space-y-2 text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed animate-in fade-in duration-150">
+                                        <p className="font-bold text-slate-800 dark:text-slate-200">
+                                            ¿Por qué el archivo .webp no suena solo?
+                                        </p>
+                                        <p>
+                                            Por estándar técnico mundial, las imágenes WebP no llevan audio adentro. Los <strong>Sound Stickers</strong> oficiales de WhatsApp asocian el audio dentro de su propia app.
+                                        </p>
+                                        <p className="font-bold text-indigo-600 dark:text-indigo-400">
+                                            Pasos para el sonido:
+                                        </p>
+                                        <ol className="list-decimal pl-4 space-y-1">
+                                            <li>Al pulsar <strong>&quot;Crear Sticker&quot;</strong> en WhatsApp con la foto descargada, verás arriba el icono de una <strong>bocina / onda de audio (🔊)</strong>.</li>
+                                            <li>Toca la bocina y selecciona la pista de audio recortada que descargaste (o graba tu voz).</li>
+                                            <li>¡Envíalo! En el chat aparecerá con el icono de altavoz y sonará cuando lo toquen.</li>
+                                        </ol>
+                                    </div>
+                                )}
+
+                                {helpTab === 'web' && (
+                                    <div className="space-y-2 text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed animate-in fade-in duration-150">
+                                        <p className="font-bold text-slate-800 dark:text-slate-200">
+                                            En WhatsApp Web o Escritorio:
+                                        </p>
+                                        <ol className="list-decimal pl-4 space-y-1">
+                                            <li>Descarga el archivo <strong>.webp</strong>.</li>
+                                            <li>En WhatsApp Web, haz clic en el icono del clip <strong>📎</strong> y selecciona <strong>&quot;Nuevo Sticker&quot;</strong> (o arrastra el archivo directamente a la ventana del chat).</li>
+                                            <li>¡Se enviará al instante como sticker transparente! Hazle clic derecho y presiona <em>&quot;Añadir a favoritos&quot;</em>.</li>
+                                        </ol>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
