@@ -39,16 +39,16 @@ interface FeaturedTool {
 const FEATURED_TOOLS: FeaturedTool[] = [
     {
         id: 'feat-1',
-        slug: 'whatsapp-sticker-maker',
-        name: 'Creador de Stickers WhatsApp',
-        badge: '🔥 Viral & Creativo',
+        slug: 'whatsapp-link-generator',
+        name: 'Enlaces y QR de WhatsApp',
+        badge: '💬 Negocios & Viral',
         badgeColor: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-        description: 'Diseña stickers oficiales WebP 512×512 con borde blanco, textos meme y pista de audio integrada para WhatsApp.',
+        description: 'Crea enlaces directos (wa.me) y códigos QR descargables para iniciar chats de WhatsApp con mensaje personalizado.',
         gradient: 'from-emerald-500/10 via-emerald-500/5 to-teal-500/5',
         hoverBorder: 'hover:border-emerald-500/60 dark:hover:border-emerald-500/60',
-        iconText: '🎨',
-        tags: ['WebP Oficial', 'Audio / Sonido', 'Borde Meme'],
-        highlightMetric: 'Formato WebP 512×512',
+        iconText: '📲',
+        tags: ['Link Directo', 'Código QR', 'Mensaje Listo'],
+        highlightMetric: '1 clic para chatear',
     },
     {
         id: 'feat-2',
@@ -134,7 +134,7 @@ export function FeaturedTools() {
                     </p>
                 </div>
                 <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                    6 de 23 herramientas estrella
+                    6 de 22 herramientas estrella
                 </span>
             </div>
 
