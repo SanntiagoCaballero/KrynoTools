@@ -143,8 +143,8 @@ export function CreatorProfile() {
                     {/* Bloque Derecho: Botones de Conexión y Modal */}
                     <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 w-full sm:w-auto flex-shrink-0">
                         <Link
-                            href="/portafolio"
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-indigo-700 hover:shadow-indigo-500/25 active:scale-98"
+                            href="/"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-indigo-700 hover:shadow-indigo-500/25 active:scale-98 whitespace-nowrap"
                         >
                             <BriefcaseIcon className="w-4 h-4" />
                             <span>Ver Portafolio Completo</span>

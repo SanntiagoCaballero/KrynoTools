@@ -511,8 +511,8 @@ export default function TypingTestPage() {
                         <span className="hidden sm:inline">{soundEnabled ? 'Sonido ON' : 'Sonido OFF'}</span>
                     </button>
                     <Link
-                        href="/"
-                        className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+                        href="/herramientas"
+                        className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors whitespace-nowrap"
                     >
                         Volver
                     </Link>

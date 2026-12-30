@@ -31,7 +31,7 @@ export function Sidebar({ onNavigate }: SidebarProps = {}) {
         <aside aria-label="Navegación principal" className="flex h-full w-full flex-col overflow-y-auto overflow-x-hidden border-r border-slate-200 bg-slate-50 px-3 sm:px-4 py-5 dark:border-slate-800 dark:bg-slate-900/50">
             <header className="mb-6 px-1">
                 <Link
-                    href="/"
+                    href="/herramientas"
                     onClick={onNavigate}
                     className="flex items-center gap-2 rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                 >
@@ -90,7 +90,7 @@ export function Sidebar({ onNavigate }: SidebarProps = {}) {
             <footer className="mt-5 px-1 space-y-2.5">
                 {/* Cápsula del Creador */}
                 <Link
-                    href="/portafolio"
+                    href="/"
                     onClick={onNavigate}
                     className="group flex items-center gap-2.5 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50/60 to-white p-2.5 transition-all hover:border-indigo-300 hover:shadow-2xs dark:border-indigo-950/60 dark:from-indigo-950/20 dark:to-slate-900 dark:hover:border-indigo-800"
                 >
