@@ -219,10 +219,10 @@ export default function HomePortfolioPage() {
                                     <span>GitHub</span>
                                 </a>
                                 <a
-                                    href="mailto:santiagocl@ufps.edu.co"
+                                    href="mailto:caballerosantyago@gmail.com"
                                     className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
                                 >
-                                    <span>santiagocl@ufps.edu.co</span>
+                                    <span>caballerosantyago@gmail.com</span>
                                 </a>
                                 <a
                                     href="tel:+573124564884"
