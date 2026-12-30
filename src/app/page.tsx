@@ -66,18 +66,20 @@ export default function HomePage() {
             {/* Barra de Navegación Superior */}
             <nav className="mx-auto mb-10 flex max-w-6xl items-center justify-between gap-4">
                 <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white flex-shrink-0">
-                    <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white shadow-sm">
-                        K
+                    <span aria-hidden="true" className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-indigo-800 text-xs font-black tracking-tight text-white shadow-sm">
+                        KT
+                        <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400" />
                     </span>
                     <span className="text-xl tracking-tight">KrynoTools</span>
                 </div>
-                <div className="flex items-center gap-3 flex-shrink-0">
-                    <a
-                        href="#creador"
-                        className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+                    <Link
+                        href="/portafolio"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/70 transition-colors"
                     >
-                        <span>Creado por Santiago Caballero</span>
-                    </a>
+                        <span>Portafolio</span>
+                        <span className="hidden sm:inline">• Santiago Caballero</span>
+                    </Link>
                     <ThemeToggle showLabels responsiveLabels />
                 </div>
             </nav>

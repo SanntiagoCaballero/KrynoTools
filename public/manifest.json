@@ -1,7 +1,7 @@
 {
   "name": "KrynoTools — Suite de Edición Local y Privada",
   "short_name": "KrynoTools",
-  "description": "Herramientas de conversión de imágenes, manipulación de PDFs, stickers y utilidades de desarrollo 100% en tu navegador.",
+  "description": "Herramientas de conversión de imágenes, manipulación de PDFs y utilidades de desarrollo 100% en tu navegador.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#020617",
@@ -9,9 +9,10 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ],
   "categories": ["utilities", "productivity", "developer"]

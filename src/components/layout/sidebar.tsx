@@ -35,8 +35,9 @@ export function Sidebar({ onNavigate }: SidebarProps = {}) {
                     onClick={onNavigate}
                     className="flex items-center gap-2 rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                 >
-                    <span aria-hidden="true" className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white shadow-sm">
-                        K
+                    <span aria-hidden="true" className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-indigo-800 text-xs font-black tracking-tight text-white shadow-sm">
+                        KT
+                        <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400" />
                     </span>
                     <div className="min-w-0">
                         <span className="block text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
@@ -89,7 +90,7 @@ export function Sidebar({ onNavigate }: SidebarProps = {}) {
             <footer className="mt-5 px-1 space-y-2.5">
                 {/* Cápsula del Creador */}
                 <Link
-                    href="/#creador"
+                    href="/portafolio"
                     onClick={onNavigate}
                     className="group flex items-center gap-2.5 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50/60 to-white p-2.5 transition-all hover:border-indigo-300 hover:shadow-2xs dark:border-indigo-950/60 dark:from-indigo-950/20 dark:to-slate-900 dark:hover:border-indigo-800"
                 >
@@ -102,7 +103,7 @@ export function Sidebar({ onNavigate }: SidebarProps = {}) {
                             Santiago Caballero
                         </span>
                         <span className="block truncate text-[10px] text-slate-500 dark:text-slate-400">
-                            Líder Frontend & Creador
+                            Ver Portafolio & CV &rarr;
                         </span>
                     </div>
                 </Link>

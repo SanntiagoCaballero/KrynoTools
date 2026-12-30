@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 
 // Iconos vectoriales nativos para cero dependencias externas
 function MailIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -141,12 +142,19 @@ export function CreatorProfile() {
 
                     {/* Bloque Derecho: Botones de Conexión y Modal */}
                     <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 w-full sm:w-auto flex-shrink-0">
-                        <button
-                            onClick={() => setIsModalOpen(true)}
+                        <Link
+                            href="/portafolio"
                             className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-indigo-700 hover:shadow-indigo-500/25 active:scale-98"
                         >
                             <BriefcaseIcon className="w-4 h-4" />
-                            <span>Ver Trayectoria & Perfil</span>
+                            <span>Ver Portafolio Completo</span>
+                        </Link>
+
+                        <button
+                            onClick={() => setIsModalOpen(true)}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-50 dark:border-indigo-900/60 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-slate-800"
+                        >
+                            <span>Resumen Rápido</span>
                         </button>
 
                         <div className="flex items-center gap-2 justify-center">
@@ -170,11 +178,11 @@ export function CreatorProfile() {
                             </a>
 
                             <a
-                                href="https://linkedin.com"
+                                href="https://www.linkedin.com/in/santiago-caballero-leon-86753120a"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2.5 text-slate-700 shadow-2xs transition-colors hover:bg-slate-100 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-                                title="Ver LinkedIn"
+                                title="Ver perfil de LinkedIn de Santiago"
                             >
                                 <LinkedinIcon className="w-4 h-4 text-blue-600" />
                             </a>

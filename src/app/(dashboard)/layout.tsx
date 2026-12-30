@@ -62,8 +62,8 @@ export default function DashboardLayout({
                             </svg>
                         </button>
                         <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-                            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded bg-indigo-600 text-xs text-white">
-                                K
+                            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded bg-gradient-to-br from-indigo-600 to-indigo-800 text-[10px] font-black text-white">
+                                KT
                             </span>
                             <span className="text-sm font-bold tracking-tight">KrynoTools</span>
                         </div>
